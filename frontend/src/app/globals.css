@@ -1,22 +1,62 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Brand & Section Colors */
+  --top-bar-bg: #6b6b6b;
+  --promo-bar-bg: #2738c8;
+  --discount-badge-bg: #2b3fc4;
+
+  /* Flash Sale Colors */
+  --flash-sale-bg: #fff5ef;
+  --flash-sale-gradient-from: #07641e;
+  --flash-sale-gradient-to: #d5361a;
+  --flash-sale-accent: #d5361a;
+  --flash-sale-slot-active-bg: #ffe6d1;
+  --flash-sale-slot-active-text: #3b1a12;
+
+  /* Special Drop Colors */
+  --special-drop-accent: #a7342c;
+  --special-drop-badge-text: #ffe7cf;
+
+  /* Component Sizes */
+  --size-fs-box: 34px;
+  --size-fs-box-lg: 52px;
+  --size-swatch-w: 34px;
+  --size-swatch-h: 22px;
+  --size-story: 54px;
+  --size-story-lg: 104px;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-top-bar: var(--top-bar-bg);
+  --color-promo-bar: var(--promo-bar-bg);
+  --color-discount-badge: var(--discount-badge-bg);
+  --color-flash-sale-bg: var(--flash-sale-bg);
+  --color-flash-sale-accent: var(--flash-sale-accent);
+  --color-flash-sale-slot-active-bg: var(--flash-sale-slot-active-bg);
+  --color-flash-sale-slot-active-text: var(--flash-sale-slot-active-text);
+  --color-special-drop-accent: var(--special-drop-accent);
+  --color-special-drop-badge-text: var(--special-drop-badge-text);
+  --spacing-fs-box: var(--size-fs-box);
+  --spacing-fs-box-lg: var(--size-fs-box-lg);
+  --spacing-swatch-w: var(--size-swatch-w);
+  --spacing-swatch-h: var(--size-swatch-h);
+  --spacing-story: var(--size-story);
+  --spacing-story-lg: var(--size-story-lg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
