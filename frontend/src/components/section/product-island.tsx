@@ -217,6 +217,33 @@ function SpecialDropBanner({
   );
 }
 
+function NewArrivalsBanner({
+  header,
+}: {
+  header: Extract<ProductIslandHeader, { type: "new-arrivals" }>;
+}) {
+  return (
+    <div className="flex justify-between gap-3 pr-5 max-lg:flex-col lg:items-center lg:pr-10">
+      <h2 className="text-[28px] font-semibold leading-[34px] text-neutral-900 lg:text-[40px] lg:font-medium lg:leading-[54px]">
+        {header.title}
+      </h2>
+
+      <div className="flex gap-2 lg:gap-3">
+        {header.links.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-neutral-900 px-3 pt-1.5 pb-2 text-[13px] text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white lg:flex-none lg:gap-2 lg:px-6 lg:py-2 lg:text-sm lg:uppercase"
+          >
+            {item.label}
+            <ArrowRight className="size-3 lg:size-4" strokeWidth={1.5} />
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ProductIsland({ config }: { config: ProductIslandConfig }) {
   const [selectedColors, setSelectedColors] = useState<Record<string, number>>(
     {}
@@ -264,17 +291,33 @@ export function ProductIsland({ config }: { config: ProductIslandConfig }) {
     });
   };
 
+  const isPlain = config.variant === "plain";
+
   return (
     <section className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10">
-      <div className="bg-flash-sale-bg relative overflow-hidden rounded-[20px] lg:rounded-[32px]">
-        {config.header.type === "flash-sale" ? (
+      <div
+        className={cn(
+          "relative overflow-hidden",
+          !isPlain && "bg-flash-sale-bg rounded-[20px] lg:rounded-[32px]"
+        )}
+      >
+        {config.header.type === "flash-sale" && (
           <FlashSaleBanner header={config.header} />
-        ) : (
+        )}
+        {config.header.type === "special-drop" && (
           <SpecialDropBanner header={config.header} />
+        )}
+        {config.header.type === "new-arrivals" && (
+          <NewArrivalsBanner header={config.header} />
         )}
 
         {/* Shared product carousel */}
-        <div className="flex flex-col gap-10 px-2 pt-4 pb-5 lg:px-12 lg:py-10">
+        <div
+          className={cn(
+            "flex flex-col gap-10",
+            isPlain ? "pt-4 pb-5 lg:py-10" : "px-2 pt-4 pb-5 lg:px-12 lg:py-10"
+          )}
+        >
           <div
             ref={scrollRef}
             onScroll={handleScroll}
