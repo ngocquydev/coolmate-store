@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+branch=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$branch" = "main" ]; then
+  echo "❌ Không được phép push trực tiếp lên nhánh main! Hãy tạo nhánh khác (ví dụ: frontend, home) và tạo Pull Request."
+  exit 1
+fi
+
