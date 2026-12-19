@@ -3,6 +3,9 @@ import { OutfitInspiration } from "@/components/section/outfit-inspiration";
 import { ProductIsland } from "@/components/section/product-island";
 import { GenderTiles } from "@/components/section/gender-tiles";
 import { FeaturedCollections } from "@/components/section/featured-collections";
+import { InnovationLab } from "@/components/section/innovation-lab";
+import { DarkLightMixMatch } from "@/components/section/dark-light-mix-match";
+import { DoomsdayVault } from "@/components/section/doomsday-vault";
 import {
   BEST_SELLER_SECTION,
   FLASH_SALE_SECTION,
@@ -21,6 +24,9 @@ export function HomePage() {
       <GenderTiles />
       <ProductIsland config={BEST_SELLER_SECTION} />
       <FeaturedCollections />
+      <InnovationLab />
+      <DarkLightMixMatch />
+      <DoomsdayVault />
     </div>
   );
 }

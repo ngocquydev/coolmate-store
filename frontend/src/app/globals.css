@@ -31,6 +31,11 @@
   --special-drop-accent: #a7342c;
   --special-drop-badge-text: #ffe7cf;
 
+  /* Dark Light & Innovation Lab Colors */
+  --dark-section-bg: #121212;
+  --doom-lime: #b5f56e;
+  --doom-lime-text: #111111;
+
   /* Component Sizes */
   --size-fs-box: 34px;
   --size-fs-box-lg: 52px;
@@ -57,6 +62,9 @@
   --color-flash-sale-slot-active-text: var(--flash-sale-slot-active-text);
   --color-special-drop-accent: var(--special-drop-accent);
   --color-special-drop-badge-text: var(--special-drop-badge-text);
+  --color-dark-section: var(--dark-section-bg);
+  --color-doom-lime: var(--doom-lime);
+  --color-doom-lime-text: var(--doom-lime-text);
   --spacing-fs-box: var(--size-fs-box);
   --spacing-fs-box-lg: var(--size-fs-box-lg);
   --spacing-swatch-w: var(--size-swatch-w);
