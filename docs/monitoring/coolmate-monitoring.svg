@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1200" viewBox="0 0 1920 1200">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#CBD5E1" opacity="0.55" />
+    </pattern>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="114%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1920" height="1200" fill="#F8FAFC" />
+  <rect width="1920" height="1200" fill="url(#dot-grid)" />
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1920" height="104" fill="#FFFFFF" />
+  <line x1="0" y1="104" x2="1920" y2="104" stroke="#E2E8F0" stroke-width="1.5" />
+  <rect x="44" y="26" width="6" height="52" rx="3" fill="#EA580C" />
+  <text x="64" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#0F172A" letter-spacing="0.3">COOLMATE STORE — MONITORING &amp; OBSERVABILITY ARCHITECTURE</text>
+  <text x="64" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#64748B">Metrics (Prometheus) • Structured Logs (Loki + Promtail) • Unified Dashboard (Grafana) • Alerting (Alertmanager)</text>
+
+  <!-- Legend -->
+  <g transform="translate(1206, 38)">
+    <rect x="0" y="0" width="154" height="28" rx="14" fill="#FFF7ED" stroke="#FDBA74" />
+    <circle cx="16" cy="14" r="5" fill="#EA580C" />
+    <text x="28" y="18.5" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#9A3412">Metrics (PromQL)</text>
+
+    <rect x="166" y="0" width="152" height="28" rx="14" fill="#F5F3FF" stroke="#C4B5FD" />
+    <circle cx="182" cy="14" r="5" fill="#7C3AED" />
+    <text x="194" y="18.5" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#5B21B6">JSON Logs (LogQL)</text>
+
+    <rect x="330" y="0" width="160" height="28" rx="14" fill="#ECFDF5" stroke="#6EE7B7" />
+    <circle cx="346" cy="14" r="5" fill="#059669" />
+    <text x="358" y="18.5" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#065F46">Health / Audit DB</text>
+
+    <rect x="502" y="0" width="168" height="28" rx="14" fill="#FEF2F2" stroke="#FCA5A5" />
+    <circle cx="518" cy="14" r="5" fill="#DC2626" />
+    <text x="530" y="18.5" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#991B1B">Alerts / Exceptions</text>
+  </g>
+
+  <!-- Column Stage Headers -->
+  <text x="44" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#64748B" letter-spacing="1">1. SERVICES &amp; INSTRUMENTATION</text>
+  <text x="524" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#64748B" letter-spacing="1">2. COLLECTORS &amp; EXPORTERS</text>
+  <text x="954" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#64748B" letter-spacing="1">3. STORAGE &amp; ALERT ENGINE</text>
+  <text x="1404" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#64748B" letter-spacing="1">4. VISUALIZATION &amp; NOTIFICATIONS</text>
+
+  <!-- ==================== COLUMN 1: SERVICES ==================== -->
+  <!-- NestJS Backend -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="156" width="390" height="252" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5" />
+    <path d="M 44 168 Q 44 156 56 156 L 422 156 Q 434 156 434 168 L 434 198 L 44 198 Z" fill="#6D28D9" />
+    <text x="62" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">NestJS 12 Backend API</text>
+    <text x="418" y="181" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#EDE9FE">:3000</text>
+
+    <rect x="62" y="212" width="354" height="44" rx="8" fill="#FFF7ED" stroke="#FDBA74" />
+    <text x="76" y="231" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#9A3412">GET /metrics  (prom-client)</text>
+    <text x="76" y="247" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#C2410C">RPS • Latency p50/p95/p99 • 5xx • Orders • Cache Hit</text>
+
+    <rect x="62" y="266" width="354" height="44" rx="8" fill="#F5F3FF" stroke="#DDD6FE" />
+    <text x="76" y="285" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#4C1D95">JSON Logger (Pino / Winston Rotate)</text>
+    <text x="76" y="301" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#6D28D9">requestId • userId • durationMs • PII Masking</text>
+
+    <rect x="62" y="320" width="354" height="44" rx="8" fill="#ECFDF5" stroke="#6EE7B7" />
+    <text x="76" y="339" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#065F46">GET /healthy  (Deep Health Check)</text>
+    <text x="76" y="355" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#047857">PostgreSQL SELECT 1 • Redis PING • Heap RAM</text>
+
+    <text x="62" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748B">Output: stdout JSON + backend/logs/error-*.log</text>
+  </g>
+
+  <!-- PostgreSQL 16 -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="432" width="390" height="148" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" />
+    <path d="M 44 444 Q 44 432 56 432 L 422 432 Q 434 432 434 444 L 434 474 L 44 474 Z" fill="#1D4ED8" />
+    <text x="62" y="458" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">PostgreSQL 16 Database</text>
+    <text x="418" y="457" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#DBEAFE">:5432</text>
+    <text x="62" y="500" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">• Active connections, locks, deadlocks, slow query</text>
+    <text x="62" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">• Table bloat, buffer cache hit ratio, disk usage</text>
+    <text x="62" y="548" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#047857">• Bảng audit_logs: lưu vết sửa giá, đổi trạng thái đơn</text>
+  </g>
+
+  <!-- Redis 7 -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="604" width="390" height="142" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5" />
+    <path d="M 44 616 Q 44 604 56 604 L 422 604 Q 434 604 434 616 L 434 646 L 44 646 Z" fill="#DC2626" />
+    <text x="62" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">Redis 7 Memory Store</text>
+    <text x="418" y="629" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#FEE2E2">:6379</text>
+    <text x="62" y="672" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">• Memory used vs maxmemory, evicted_keys</text>
+    <text x="62" y="696" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">• Keyspace hits / misses ratio, connected clients</text>
+    <text x="62" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#B91C1C">• Flash Sale Lua ops/sec &amp; rollback count</text>
+  </g>
+
+  <!-- Next.js Frontend -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="770" width="390" height="134" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <path d="M 44 782 Q 44 770 56 770 L 422 770 Q 434 770 434 782 L 434 812 L 44 812 Z" fill="#0F172A" />
+    <text x="62" y="796" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">Next.js 16 Storefront</text>
+    <text x="418" y="795" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#CBD5E1">:3001</text>
+    <text x="62" y="838" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">• Core Web Vitals (LCP, INP, CLS)</text>
+    <text x="62" y="862" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F172A">• Client JS errors &amp; failed API calls</text>
+    <text x="62" y="886" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569">• Gửi header X-Request-ID cho End-to-End tracing</text>
+  </g>
+
+  <!-- ==================== COLUMN 2: COLLECTORS ==================== -->
+  <!-- Metrics Pull Box -->
+  <g filter="url(#shadow)">
+    <rect x="524" y="156" width="330" height="148" rx="12" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.5" />
+    <path d="M 524 168 Q 524 156 536 156 L 842 156 Q 854 156 854 168 L 854 198 L 524 198 Z" fill="#EA580C" />
+    <text x="542" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">Prometheus Scrape Jobs</text>
+    <text x="542" y="224" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#9A3412">scrape_interval: 15s</text>
+    <text x="542" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Pull trực tiếp NestJS :3000/metrics</text>
+    <text x="542" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Pull postgres_exporter &amp; redis_exporter</text>
+    <text x="542" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Đánh giá rule cảnh báo mỗi 15s</text>
+  </g>
+
+  <!-- Promtail Agent -->
+  <g filter="url(#shadow)">
+    <rect x="524" y="330" width="330" height="142" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5" />
+    <path d="M 524 342 Q 524 330 536 330 L 842 330 Q 854 330 854 342 L 854 372 L 524 372 Z" fill="#7C3AED" />
+    <text x="542" y="356" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">Promtail Log Shipper</text>
+    <text x="542" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Đọc Docker container logs &amp; file rotate</text>
+    <text x="542" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Parse JSON -> trích label level, service</text>
+    <text x="542" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Batch push HTTP về Loki (:3100)</text>
+  </g>
+
+  <!-- Exporters -->
+  <g filter="url(#shadow)">
+    <rect x="524" y="498" width="330" height="202" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" />
+    <path d="M 524 510 Q 524 498 536 498 L 842 498 Q 854 498 854 510 L 854 540 L 524 540 Z" fill="#0284C7" />
+    <text x="542" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">DB &amp; Cache Exporters</text>
+
+    <rect x="542" y="556" width="294" height="56" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
+    <text x="556" y="578" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#1E3A8A">postgres_exporter (:9187)</text>
+    <text x="556" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#2563EB">pg_stat_database • pg_stat_activity</text>
+
+    <rect x="542" y="626" width="294" height="56" rx="8" fill="#FEF2F2" stroke="#FECACA" />
+    <text x="556" y="648" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#991B1B">redis_exporter (:9121)</text>
+    <text x="556" y="668" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#DC2626">INFO memory • stats • keyspace</text>
+  </g>
+
+  <!-- Sentry / Error Tracker -->
+  <g filter="url(#shadow)">
+    <rect x="524" y="726" width="330" height="178" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5" />
+    <path d="M 524 738 Q 524 726 536 726 L 842 726 Q 854 726 854 738 L 854 768 L 524 768 Z" fill="#BE123C" />
+    <text x="542" y="752" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF">Error Tracking &amp; Uptime Probe</text>
+    <text x="542" y="796" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#881337">• Sentry SDK (FE + BE)</text>
+    <text x="542" y="818" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Gom stack trace crash 500 &amp; JS runtime error</text>
+    <text x="542" y="848" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#065F46">• Blackbox / Uptime Check</text>
+    <text x="542" y="870" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#475569">Ping GET /healthy mỗi 30s kiểm tra sống/chết</text>
+  </g>
+
+  <!-- ==================== COLUMN 3: STORAGE & ENGINE ==================== -->
+  <!-- Prometheus TSDB -->
+  <g filter="url(#shadow)">
+    <rect x="954" y="156" width="356" height="226" rx="12" fill="#FFFFFF" stroke="#FDBA74" stroke-width="2" />
+    <path d="M 954 168 Q 954 156 966 156 L 1298 156 Q 1310 156 1310 168 L 1310 198 L 954 198 Z" fill="#C2410C" />
+    <text x="972" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">Prometheus TSDB</text>
+    <text x="1294" y="181" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#FFEDD5">:9090</text>
+    <text x="972" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Time-Series Metrics Storage</text>
+    <text x="972" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• Lưu trữ 15 – 30 ngày (Volume Docker)</text>
+    <text x="972" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• Truy vấn PromQL (rate, histogram_quantile)</text>
+    <text x="972" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• File cấu hình: prometheus.yml + alerts.yml</text>
+    <rect x="972" y="314" width="320" height="48" rx="8" fill="#FFF7ED" stroke="#FED7AA" />
+    <text x="984" y="335" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9A3412">histogram_quantile(0.95, rate(</text>
+    <text x="984" y="352" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#9A3412">  http_request_duration_seconds_bucket[5m]))</text>
+  </g>
+
+  <!-- Grafana Loki -->
+  <g filter="url(#shadow)">
+    <rect x="954" y="408" width="356" height="220" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="2" />
+    <path d="M 954 420 Q 954 408 966 408 L 1298 408 Q 1310 408 1310 420 L 1310 450 L 954 450 Z" fill="#5B21B6" />
+    <text x="972" y="434" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">Grafana Loki (Log Store)</text>
+    <text x="1294" y="433" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#EDE9FE">:3100</text>
+    <text x="972" y="478" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Nhẹ hơn ELK 5x — Chỉ đánh index Labels</text>
+    <text x="972" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• Retention 14 – 30 ngày, tự nén chunk</text>
+    <text x="972" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• Tra cứu siêu nhanh theo requestId / userId</text>
+    <rect x="972" y="544" width="320" height="64" rx="8" fill="#F5F3FF" stroke="#DDD6FE" />
+    <text x="984" y="566" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#4C1D95">{service="backend", level="error"}</text>
+    <text x="984" y="584" font-family="Consolas, monospace" font-size="10.5" font-weight="700" fill="#4C1D95">  | json | requestId="req_9f8a2c1e"</text>
+    <text x="984" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#6D28D9">LogQL truy vết toàn bộ vòng đời 1 request lỗi</text>
+  </g>
+
+  <!-- Alertmanager -->
+  <g filter="url(#shadow)">
+    <rect x="954" y="656" width="356" height="248" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="2" />
+    <path d="M 954 668 Q 954 656 966 656 L 1298 656 Q 1310 656 1310 668 L 1310 698 L 954 698 Z" fill="#B91C1C" />
+    <text x="972" y="682" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">Alertmanager</text>
+    <text x="1294" y="681" text-anchor="end" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#FEE2E2">:9093</text>
+    <text x="972" y="726" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F172A">Điều phối cảnh báo thông minh</text>
+    <text x="972" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• Deduplication: gộp cảnh báo trùng lặp</text>
+    <text x="972" y="772" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• Routing theo mức độ (Warning / Critical)</text>
+    <text x="972" y="794" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#475569">• Silence khi bảo trì / deploy production</text>
+    <rect x="972" y="814" width="320" height="68" rx="8" fill="#FEF2F2" stroke="#FECACA" />
+    <text x="984" y="838" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#991B1B">Chống spam (Alert Fatigue):</text>
+    <text x="984" y="858" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#B91C1C">group_wait: 30s • repeat_interval: 2h</text>
+    <text x="984" y="874" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#B91C1C">Tự gửi thông báo RESOLVED khi hết lỗi</text>
+  </g>
+
+  <!-- ==================== COLUMN 4: GRAFANA & CHANNELS ==================== -->
+  <!-- Grafana Unified Dashboard -->
+  <g filter="url(#shadow)">
+    <rect x="1404" y="156" width="472" height="472" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2" />
+    <path d="M 1404 170 Q 1404 156 1418 156 L 1862 156 Q 1876 156 1876 170 L 1876 204 L 1404 204 Z" fill="#0F172A" />
+    <text x="1424" y="186" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#FFFFFF">GRAFANA UNIFIED DASHBOARD</text>
+    <text x="1858" y="185" text-anchor="end" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#38BDF8">http://localhost:3002</text>
+
+    <!-- 4 Golden Signals 2x2 grid -->
+    <text x="1424" y="232" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" fill="#475569" letter-spacing="0.6">4 GOLDEN SIGNALS (AUTO-PROVISIONED)</text>
+
+    <rect x="1424" y="244" width="210" height="72" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
+    <text x="1438" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#1E40AF">1. Latency (Độ trễ)</text>
+    <text x="1438" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#2563EB">API p50 / p95 / p99</text>
+    <text x="1438" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748B">Mục tiêu: p95 &lt; 250ms</text>
+
+    <rect x="1646" y="244" width="210" height="72" rx="8" fill="#ECFDF5" stroke="#A7F3D0" />
+    <text x="1660" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#065F46">2. Traffic (Lưu lượng)</text>
+    <text x="1660" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#047857">Requests/sec theo route</text>
+    <text x="1660" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748B">Peak Flash Sale 12h / 20h</text>
+
+    <rect x="1424" y="328" width="210" height="72" rx="8" fill="#FEF2F2" stroke="#FECACA" />
+    <text x="1438" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#991B1B">3. Errors (Tỉ lệ lỗi)</text>
+    <text x="1438" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#DC2626">HTTP 4xx / 5xx &amp; DB fail</text>
+    <text x="1438" y="387" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748B">Mục tiêu: 5xx &lt; 0.5%</text>
+
+    <rect x="1646" y="328" width="210" height="72" rx="8" fill="#FFFBEB" stroke="#FDE68A" />
+    <text x="1660" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#92400E">4. Saturation (Tài nguyên)</text>
+    <text x="1660" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#B45309">CPU • RAM • PG Conns</text>
+    <text x="1660" y="387" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748B">Redis Mem &amp; Event Loop</text>
+
+    <!-- Business & Logs Panels -->
+    <rect x="1424" y="418" width="432" height="90" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+    <text x="1440" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">E-Commerce Business KPIs</text>
+    <text x="1440" y="464" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Đơn hàng tạo thành công / phút • Doanh thu realtime</text>
+    <text x="1440" y="486" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#334155">• Tỉ lệ Redis Cache Hit (%) • Suất Flash Sale còn lại</text>
+
+    <rect x="1424" y="522" width="432" height="86" rx="8" fill="#F5F3FF" stroke="#DDD6FE" />
+    <text x="1440" y="546" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#4C1D95">Live Log Explorer (Loki + Correlation)</text>
+    <text x="1440" y="568" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#5B21B6">• Click thẳng từ điểm spike lỗi trên biểu đồ Prometheus</text>
+    <text x="1440" y="590" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#5B21B6">• Xem ngay JSON log chi tiết theo requestId trên Loki</text>
+  </g>
+
+  <!-- Notification Channels -->
+  <g filter="url(#shadow)">
+    <rect x="1404" y="656" width="472" height="248" rx="14" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.5" />
+    <path d="M 1404 670 Q 1404 656 1418 656 L 1862 656 Q 1876 656 1876 670 L 1876 702 L 1404 702 Z" fill="#991B1B" />
+    <text x="1424" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF">ALERTING CHANNELS (CẢNH BÁO TỨC THÌ)</text>
+
+    <rect x="1424" y="720" width="210" height="72" rx="10" fill="#EFF6FF" stroke="#93C5FD" />
+    <text x="1440" y="746" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#1D4ED8">Telegram Bot</text>
+    <text x="1440" y="766" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Critical &amp; Warning realtime</text>
+    <text x="1440" y="782" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748B">Gửi thẳng nhóm DevOps</text>
+
+    <rect x="1646" y="720" width="210" height="72" rx="10" fill="#F5F3FF" stroke="#C4B5FD" />
+    <text x="1662" y="746" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#6D28D9">Slack Webhook</text>
+    <text x="1662" y="766" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">Kênh #alerts-production</text>
+    <text x="1662" y="782" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#64748B">Kèm link Grafana &amp; Sentry</text>
+
+    <rect x="1424" y="808" width="432" height="74" rx="10" fill="#FEF2F2" stroke="#FECACA" />
+    <text x="1440" y="834" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#991B1B">Email Digest &amp; Incident Escalation</text>
+    <text x="1440" y="856" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#B91C1C">Báo cáo sự cố nghiêm trọng (API Down, DB Full, Flash Sale Rollback)</text>
+  </g>
+
+  <!-- ==================== CONNECTING ARROWS ==================== -->
+  <!-- NestJS -> Prometheus Scrape -->
+  <line x1="434" y1="234" x2="518" y2="234" stroke="#EA580C" stroke-width="2.4" marker-end="url(#arr-orange)" />
+
+  <!-- NestJS -> Promtail -->
+  <path d="M 434 288 L 484 288 L 484 395 L 518 395" fill="none" stroke="#7C3AED" stroke-width="2.4" marker-end="url(#arr-purple)" />
+
+  <!-- NestJS -> Health/Sentry -->
+  <path d="M 434 342 L 456 342 L 456 806 L 518 806" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-green)" />
+
+  <!-- PG -> postgres_exporter -->
+  <path d="M 434 510 L 494 510 L 494 584 L 518 584" fill="none" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arr-blue)" />
+
+  <!-- Redis -> redis_exporter -->
+  <path d="M 434 654 L 518 654" fill="none" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arr-red)" />
+
+  <!-- Next.js -> Sentry -->
+  <line x1="434" y1="846" x2="518" y2="846" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arr-red)" />
+
+  <!-- Col 1 -> Col 2 Arrow Labels (drawn on top, zero line intersection) -->
+  <rect x="444" y="210" width="66" height="18" rx="4" fill="#FFF7ED" stroke="#FDBA74" />
+  <text x="477" y="222.5" text-anchor="middle" font-family="Consolas, monospace" font-size="9.5" font-weight="700" fill="#9A3412">/metrics</text>
+
+  <rect x="443" y="264" width="68" height="18" rx="4" fill="#F5F3FF" stroke="#C4B5FD" />
+  <text x="477" y="276.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#5B21B6">JSON Logs</text>
+
+  <!-- Col 2 -> Col 3 -->
+  <!-- Scrape -> Prometheus -->
+  <line x1="854" y1="230" x2="948" y2="230" stroke="#EA580C" stroke-width="2.5" marker-end="url(#arr-orange)" />
+  <!-- Exporters -> Prometheus -->
+  <path d="M 854 600 L 902 600 L 902 292 L 948 292" fill="none" stroke="#EA580C" stroke-width="2.2" marker-end="url(#arr-orange)" />
+  <!-- Promtail -> Loki -->
+  <path d="M 854 404 L 926 404 L 926 490 L 948 490" fill="none" stroke="#7C3AED" stroke-width="2.5" marker-end="url(#arr-purple)" />
+  <!-- Health/Sentry -> Alertmanager -->
+  <line x1="854" y1="806" x2="948" y2="806" stroke="#DC2626" stroke-width="2.2" marker-end="url(#arr-red)" />
+
+  <!-- Prometheus -> Alertmanager (vertical bus hugging Col 3 right edge, clear of LogQL pill) -->
+  <path d="M 1310 350 L 1330 350 L 1330 720 L 1316 720" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-red)" />
+
+  <!-- Col 3 -> Col 4 -->
+  <!-- Prometheus -> Grafana -->
+  <line x1="1310" y1="270" x2="1398" y2="270" stroke="#EA580C" stroke-width="2.6" marker-end="url(#arr-orange)" />
+  <rect x="1322" y="246" width="66" height="18" rx="4" fill="#FFF7ED" stroke="#FDBA74" />
+  <text x="1355" y="258.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#9A3412">PromQL</text>
+
+  <!-- Loki -> Grafana -->
+  <line x1="1310" y1="518" x2="1398" y2="518" stroke="#7C3AED" stroke-width="2.6" marker-end="url(#arr-purple)" />
+  <rect x="1339" y="494" width="54" height="18" rx="4" fill="#F5F3FF" stroke="#C4B5FD" />
+  <text x="1366" y="506.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#5B21B6">LogQL</text>
+
+  <!-- Alertmanager -> Alerting Channels -->
+  <line x1="1310" y1="780" x2="1398" y2="780" stroke="#DC2626" stroke-width="2.6" marker-end="url(#arr-red)" />
+  <rect x="1322" y="756" width="66" height="18" rx="4" fill="#FEF2F2" stroke="#FCA5A5" />
+  <text x="1355" y="768.5" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#991B1B">Webhook</text>
+
+  <!-- ==================== BOTTOM SECTION: ALERTS & ROADMAP ==================== -->
+  <!-- Left: Alerting Rules -->
+  <g filter="url(#shadow)">
+    <rect x="44" y="948" width="1144" height="190" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <path d="M 44 962 Q 44 948 58 948 L 1174 948 Q 1188 948 1188 962 L 1188 1002 L 44 1002 Z" fill="#1E293B" />
+    <text x="66" y="981" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">KEY ALERTING RULES (NGƯỠNG CẢNH BÁO PRODUCTION)</text>
+    <text x="1168" y="980" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#CBD5E1">Evaluate every 15s • Prometheus → Alertmanager</text>
+    
+    <rect x="66" y="1028" width="172" height="84" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" />
+    <rect x="76" y="1038" width="66" height="17" rx="4" fill="#B91C1C" />
+    <text x="109" y="1050" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF">CRITICAL</text>
+    <text x="76" y="1076" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">API Down</text>
+    <text x="76" y="1096" font-family="Consolas, monospace" font-size="10.5" font-weight="600" fill="#B91C1C">up == 0 for 30s</text>
+  
+
+    <rect x="250" y="1028" width="172" height="84" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" />
+    <rect x="260" y="1038" width="66" height="17" rx="4" fill="#B91C1C" />
+    <text x="293" y="1050" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF">CRITICAL</text>
+    <text x="260" y="1076" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">High 5xx Rate</text>
+    <text x="260" y="1096" font-family="Consolas, monospace" font-size="10.5" font-weight="600" fill="#B91C1C">5xx &gt; 2% (5m)</text>
+  
+
+    <rect x="434" y="1028" width="172" height="84" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5" />
+    <rect x="444" y="1038" width="66" height="17" rx="4" fill="#B45309" />
+    <text x="477" y="1050" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF">WARNING</text>
+    <text x="444" y="1076" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">High Latency</text>
+    <text x="444" y="1096" font-family="Consolas, monospace" font-size="10.5" font-weight="600" fill="#B45309">p95 &gt; 500ms (5m)</text>
+  
+
+    <rect x="618" y="1028" width="172" height="84" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" />
+    <rect x="628" y="1038" width="66" height="17" rx="4" fill="#B91C1C" />
+    <text x="661" y="1050" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF">CRITICAL</text>
+    <text x="628" y="1076" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">PG Saturation</text>
+    <text x="628" y="1096" font-family="Consolas, monospace" font-size="10.5" font-weight="600" fill="#B91C1C">conns &gt; 85% max</text>
+  
+
+    <rect x="802" y="1028" width="172" height="84" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5" />
+    <rect x="812" y="1038" width="66" height="17" rx="4" fill="#B45309" />
+    <text x="845" y="1050" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF">WARNING</text>
+    <text x="812" y="1076" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">Redis Memory</text>
+    <text x="812" y="1096" font-family="Consolas, monospace" font-size="10.5" font-weight="600" fill="#B45309">mem &gt; 80% / evict</text>
+  
+
+    <rect x="986" y="1028" width="172" height="84" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" />
+    <rect x="996" y="1038" width="66" height="17" rx="4" fill="#B91C1C" />
+    <text x="1029" y="1050" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF">CRITICAL</text>
+    <text x="996" y="1076" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#0F172A">Flash Sale Error</text>
+    <text x="996" y="1096" font-family="Consolas, monospace" font-size="10.5" font-weight="600" fill="#B91C1C">rollback &gt; 5/min</text>
+  
+  </g>
+
+  <!-- Right: Rollout Roadmap -->
+  <g filter="url(#shadow)">
+    <rect x="1220" y="948" width="656" height="190" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+    <path d="M 1220 962 Q 1220 948 1234 948 L 1862 948 Q 1876 948 1876 962 L 1876 1002 L 1220 1002 Z" fill="#047857" />
+    <text x="1242" y="981" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">LỘ TRÌNH TRIỂN KHAI (3 PHASES)</text>
+
+    <rect x="1242" y="1024" width="194" height="92" rx="10" fill="#EFF6FF" stroke="#93C5FD" />
+    <text x="1256" y="1048" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#1E40AF">Phase 1 — App Core</text>
+    <text x="1256" y="1069" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Deep GET /healthy</text>
+    <text x="1256" y="1087" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• JSON Logger + requestId</text>
+    <text x="1256" y="1105" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• prom-client /metrics</text>
+
+    <rect x="1450" y="1024" width="194" height="92" rx="10" fill="#FFF7ED" stroke="#FDBA74" />
+    <text x="1464" y="1048" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#9A3412">Phase 2 — Docker Stack</text>
+    <text x="1464" y="1069" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Prometheus (:9090)</text>
+    <text x="1464" y="1087" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Loki (:3100) + Promtail</text>
+    <text x="1464" y="1105" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Grafana (:3002) Provision</text>
+
+    <rect x="1658" y="1024" width="196" height="92" rx="10" fill="#ECFDF5" stroke="#6EE7B7" />
+    <text x="1672" y="1048" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#065F46">Phase 3 — Alert &amp; Audit</text>
+    <text x="1672" y="1069" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• PG &amp; Redis Exporters</text>
+    <text x="1672" y="1087" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• Alertmanager -> Telegram</text>
+    <text x="1672" y="1105" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#334155">• PostgreSQL audit_logs</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="1876" y="1182" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#94A3B8">Coolmate Store Monitoring Architecture • docs/monitoring/coolmate-monitoring.png</text>
+</svg>
