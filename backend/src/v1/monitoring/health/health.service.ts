@@ -1,11 +1,10 @@
 import {
   Injectable,
-  type OnModuleDestroy,
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { Redis } from 'ioredis';
+import { RedisService } from '../../modules/redis/redis.service.js';
 import { getRequestId } from '../context/request-context.js';
 import { JsonLoggerService } from '../logger/json-logger.service.js';
 
@@ -45,23 +44,12 @@ export interface LivenessCheckResponse {
 }
 
 @Injectable()
-export class HealthService implements OnModuleDestroy {
-  private redisClient: Redis | null = null;
-
+export class HealthService {
   constructor(
     @Optional() private readonly dataSource?: DataSource,
     @Optional() private readonly logger?: JsonLoggerService,
+    @Optional() private readonly redisService?: RedisService,
   ) {}
-
-  async onModuleDestroy(): Promise<void> {
-    if (this.redisClient) {
-      const client = this.redisClient;
-      this.redisClient = null;
-      await client.quit().catch(() => {
-        client.disconnect();
-      });
-    }
-  }
 
   checkLiveness(): LivenessCheckResponse {
     return {
@@ -140,18 +128,13 @@ export class HealthService implements OnModuleDestroy {
   }
 
   private async checkRedis(): Promise<ComponentCheckResult> {
-    const redisUrl = process.env.REDIS_URL?.trim();
-    if (!redisUrl) {
+    if (!this.redisService || !process.env.REDIS_URL?.trim()) {
       return { status: 'skipped' };
     }
 
     const start = performance.now();
     try {
-      const client = this.getOrCreateRedisClient(redisUrl);
-      if (client.status === 'wait') {
-        await client.connect();
-      }
-      const pong: string = await client.ping();
+      const pong: string = await this.redisService.ping();
       if (pong !== 'PONG') {
         return {
           status: 'down',
@@ -171,31 +154,6 @@ export class HealthService implements OnModuleDestroy {
         error: error instanceof Error ? error.message : 'Redis check failed',
       };
     }
-  }
-
-  private getOrCreateRedisClient(redisUrl: string): Redis {
-    if (
-      this.redisClient &&
-      (this.redisClient.status === 'end' || this.redisClient.status === 'close')
-    ) {
-      this.redisClient.disconnect();
-      this.redisClient = null;
-    }
-
-    if (!this.redisClient) {
-      this.redisClient = new Redis(redisUrl, {
-        lazyConnect: true,
-        connectTimeout: 1500,
-        commandTimeout: 1500,
-        maxRetriesPerRequest: 0,
-        enableOfflineQueue: false,
-        retryStrategy: () => null,
-      });
-      this.redisClient.on('error', () => {
-        // Handled per-ping inside checkRedis to prevent unhandled 'error' events
-      });
-    }
-    return this.redisClient;
   }
 
   private checkMemory(): MemoryCheckResult {

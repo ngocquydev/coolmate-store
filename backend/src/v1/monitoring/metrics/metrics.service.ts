@@ -6,7 +6,7 @@ import {
   Registry,
   collectDefaultMetrics,
 } from 'prom-client';
-import { isMonitoringEnabled } from '../monitoring.config.js';
+import { isMonitoringEnabled } from '../../config/monitoring.config.js';
 
 @Injectable()
 export class MetricsService {

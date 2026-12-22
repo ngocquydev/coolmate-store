@@ -1,4 +1,4 @@
-export { isMonitoringEnabled } from './monitoring.config.js';
+export { isMonitoringEnabled } from '../config/monitoring.config.js';
 export { MonitoringModule } from './monitoring.module.js';
 export {
   JsonLoggerService,

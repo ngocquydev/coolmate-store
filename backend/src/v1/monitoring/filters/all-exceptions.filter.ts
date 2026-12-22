@@ -10,7 +10,7 @@ import {
 import type { Request, Response } from 'express';
 import { getRequestId } from '../context/request-context.js';
 import { JsonLoggerService } from '../logger/json-logger.service.js';
-import { isMonitoringEnabled } from '../monitoring.config.js';
+import { isMonitoringEnabled } from '../../config/monitoring.config.js';
 
 @Catch()
 @Injectable()
