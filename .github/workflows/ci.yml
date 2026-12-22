@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, frontend, home, cart]
+    branches: [main, frontend, home, cart, init-backend]
   pull_request:
     branches: [main, frontend]
 
@@ -17,6 +17,8 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          version: 12.21.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,3 +38,38 @@ jobs:
 
       - name: Prettier format check
         run: pnpm --dir frontend run format:check
+
+  backend-check:
+    name: Backend NestJS Typecheck, Lint, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.21.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: backend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm --dir backend install --frozen-lockfile
+
+      - name: TypeScript type check
+        run: pnpm --dir backend exec tsc --noEmit
+
+      - name: Lint check
+        run: pnpm --dir backend run lint
+
+      - name: Run unit tests
+        run: pnpm --dir backend test
+
+      - name: Build production
+        run: pnpm --dir backend run build

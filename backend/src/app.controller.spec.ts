@@ -14,9 +14,13 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "API đang hoạt động"', () => {
-      expect(appController.getActionAPI()).toBe('API đang hoạt động');
+  describe('healthy', () => {
+    it('should return status ok and 200 payload', () => {
+      const result = appController.getActionAPI();
+      expect(result.status).toBe('ok');
+      expect(result.message).toBe('API đang hoạt động');
+      expect(result.timestamp).toBeDefined();
+      expect(typeof result.uptime).toBe('number');
     });
   });
 });
