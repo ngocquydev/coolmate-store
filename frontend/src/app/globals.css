@@ -2,6 +2,14 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: "pangea";
+  src: url("/media/Pangea_Regular-s.p.0u4o3ls57jm5c.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+  font-style: normal;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -22,6 +30,11 @@
   /* Special Drop Colors */
   --special-drop-accent: #a7342c;
   --special-drop-badge-text: #ffe7cf;
+
+  /* Dark Light & Innovation Lab Colors */
+  --dark-section-bg: #121212;
+  --doom-lime: #b5f56e;
+  --doom-lime-text: #111111;
 
   /* Component Sizes */
   --size-fs-box: 34px;
@@ -49,18 +62,21 @@
   --color-flash-sale-slot-active-text: var(--flash-sale-slot-active-text);
   --color-special-drop-accent: var(--special-drop-accent);
   --color-special-drop-badge-text: var(--special-drop-badge-text);
+  --color-dark-section: var(--dark-section-bg);
+  --color-doom-lime: var(--doom-lime);
+  --color-doom-lime-text: var(--doom-lime-text);
   --spacing-fs-box: var(--size-fs-box);
   --spacing-fs-box-lg: var(--size-fs-box-lg);
   --spacing-swatch-w: var(--size-swatch-w);
   --spacing-swatch-h: var(--size-swatch-h);
   --spacing-story: var(--size-story);
   --spacing-story-lg: var(--size-story-lg);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: "pangea", var(--font-geist-sans), Arial, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "pangea", Arial, Helvetica, sans-serif;
 }

@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { JsonLoggerService } from './v1/monitoring/logger/json-logger.service.js';
-import { isMonitoringEnabled } from './v1/monitoring/monitoring.config.js';
+import { isMonitoringEnabled } from './v1/config/monitoring.config.js';
 
 const rootEnvLocal = path.resolve(import.meta.dirname, '../..', '.env.local');
 config({ path: [rootEnvLocal, '../.env.local', '.env'] });

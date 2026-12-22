@@ -1,0 +1,41 @@
+export const AUTH_MODAL_CONFIG = {
+  brandPrefix: "COOL",
+  brandSuffix: "CLUB",
+  heading: "Rất nhiều đặc quyền và quyền lợi mua sắm đang chờ bạn",
+  benefitsTitle: "Quyền lợi dành riêng cho bạn khi tham gia CoolClub",
+  benefits: [
+    { id: "voucher", label: "Voucher ưu đãi" },
+    { id: "gift", label: "Quà tặng độc quyền" },
+    { id: "cashback", label: "Hoàn tiền CoolCash" },
+  ],
+  socialTitle: "Đăng nhập hoặc đăng ký (miễn phí)",
+  qrTooltip:
+    "Quét mã bằng camera điện thoại, hoặc QR trên Zalo Mini App của Coolmate",
+  dividerText: "Hoặc",
+  login: {
+    emailPlaceholder: "Email/SĐT của bạn",
+    passwordPlaceholder: "Mật khẩu",
+    submitLabel: "ĐĂNG NHẬP",
+    registerLink: "Đăng ký tài khoản mới",
+    forgotLink: "Quên mật khẩu",
+  },
+  register: {
+    namePlaceholder: "Họ và tên",
+    phonePlaceholder: "Số điện thoại",
+    emailPlaceholder: "Email",
+    passwordPlaceholder: "Mật khẩu",
+    agreePrefix: "Tôi đã đọc và đồng ý với",
+    agreeLink: "chính sách bảo mật",
+    agreeHref: "/policy/privacy",
+    submitLabel: "ĐĂNG KÝ TÀI KHOẢN",
+    loginLink: "Đã có tài khoản? Đăng nhập",
+  },
+  forgot: {
+    title: "Cấp lại mật khẩu",
+    emailPlaceholder: "Email/SĐT của bạn",
+    submitLabel: "Gửi yêu cầu",
+    backToLogin: "Quay lại đăng nhập",
+  },
+  verifyLabel: "Xác minh bạn là con người",
+  verifySuccess: "Thành công!",
+} as const;

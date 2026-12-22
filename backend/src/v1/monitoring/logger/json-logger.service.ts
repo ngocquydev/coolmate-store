@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Injectable, type LoggerService } from '@nestjs/common';
 import { getRequestContext } from '../context/request-context.js';
-import { isMonitoringEnabled } from '../monitoring.config.js';
+import { isMonitoringEnabled } from '../../config/monitoring.config.js';
 import { maskSensitiveData } from './pii-mask.util.js';
 
 export type StructuredLogLevel = 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'verbose';
