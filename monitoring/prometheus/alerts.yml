@@ -1,0 +1,75 @@
+groups:
+  - name: coolmate_production_alerts
+    rules:
+      - alert: APIDown
+        expr: up{job="nestjs-backend"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'NestJS Backend API đang ngừng hoạt động'
+          description: 'Target {{ $labels.instance }} không phản hồi /metrics trong 30 giây.'
+
+      - alert: High5xxRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1)
+          ) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Tỉ lệ lỗi HTTP 5xx vượt ngưỡng 2%'
+          description: 'Tỉ lệ 5xx hiện tại đạt {{ $value | humanizePercentage }} liên tục trong 5 phút.'
+
+      - alert: HighAPILatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket[5m]))
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Độ trễ API p95 vượt 500ms'
+          description: 'Latency p95 hiện tại là {{ $value | humanizeDuration }} liên tục trong 5 phút.'
+
+      - alert: PostgresConnectionSaturation
+        expr: |
+          (
+            sum(pg_stat_activity_count)
+            /
+            clamp_min(pg_settings_max_connections, 1)
+          ) > 0.85
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Kết nối PostgreSQL vượt 85% giới hạn'
+          description: 'Active connections đạt {{ $value | humanizePercentage }} của max_connections.'
+
+      - alert: RedisMemoryHigh
+        expr: |
+          (
+            redis_memory_max_bytes > 0
+            and (redis_memory_used_bytes / redis_memory_max_bytes) > 0.8
+          )
+          or increase(redis_evicted_keys_total[5m]) > 0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Bộ nhớ Redis vượt 80% hoặc đang evict key'
+          description: 'Kiểm tra dung lượng Redis và chính sách TTL cache.'
+
+      - alert: FlashSaleRollbackSpike
+        expr: rate(flash_sale_events_total{result="rollback"}[1m]) * 60 > 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Tăng đột biến lỗi rollback tồn kho Flash Sale'
+          description: 'Số lần rollback tồn kho Redis vượt 5 lần/phút ({{ $value | printf "%.1f" }}/phút).'
