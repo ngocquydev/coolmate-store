@@ -29,7 +29,7 @@ jobs:
           cache-dependency-path: backend/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm --dir backend install --frozen-lockfile
+        run: pnpm --dir backend install --frozen-lockfile --config.strict-dep-builds=false
 
       - name: Setup Environment (PR)
         if: ${{ github.event_name == 'pull_request' }}
