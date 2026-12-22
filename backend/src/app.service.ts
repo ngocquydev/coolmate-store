@@ -1,31 +1,21 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import {
+  HealthService,
+  type HealthCheckResponse,
+  type LivenessCheckResponse,
+} from './v1/monitoring/health/health.service.js';
 
-export interface HealthCheckResponse {
-  status: 'ok' | 'error';
-  message: string;
-  timestamp: string;
-  uptime: number;
-}
+export type { HealthCheckResponse, LivenessCheckResponse };
 
 @Injectable()
 export class AppService {
-  getActionAPI(): HealthCheckResponse {
-    const isHealthy = true;
+  constructor(private readonly healthService: HealthService) {}
 
-    if (!isHealthy) {
-      throw new ServiceUnavailableException({
-        status: 'error',
-        message: 'API đang gặp sự cố',
-        timestamp: new Date().toISOString(),
-        uptime: process.uptime(),
-      });
-    }
+  async getActionAPI(): Promise<HealthCheckResponse> {
+    return this.healthService.checkReadiness();
+  }
 
-    return {
-      status: 'ok',
-      message: 'API đang hoạt động',
-      timestamp: new Date().toISOString(),
-      uptime: process.uptime(),
-    };
+  getLiveness(): LivenessCheckResponse {
+    return this.healthService.checkLiveness();
   }
 }
