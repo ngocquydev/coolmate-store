@@ -76,4 +76,3 @@ export const INNOVATION_TECH_ITEMS: InnovationTechItem[] = [
       "https://mcdn.coolmate.me/uploads/2026/11/03/SEAMLESS_MOTION.jpg?aio=w-500",
   },
 ];
-

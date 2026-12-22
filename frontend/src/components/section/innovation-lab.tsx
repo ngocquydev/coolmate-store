@@ -11,7 +11,7 @@ export function InnovationLab() {
   const gridItems = INNOVATION_TECH_ITEMS.slice(1);
 
   return (
-    <section className="relative w-full overflow-hidden bg-dark-section py-10 text-white lg:py-14">
+    <section className="bg-dark-section relative w-full overflow-hidden py-10 text-white lg:py-14">
       {/* Subtle decorative wave lines */}
       <div
         aria-hidden="true"
@@ -25,7 +25,7 @@ export function InnovationLab() {
       <div className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-10">
         {/* Left info */}
         <div className="max-w-md space-y-4">
-          <h2 className="text-3xl font-bold leading-tight tracking-tight uppercase sm:text-4xl">
+          <h2 className="text-3xl leading-tight font-bold tracking-tight uppercase sm:text-4xl">
             {INNOVATION_LAB_CONFIG.titleLines.map((line) => (
               <span key={line} className="block">
                 {line}
@@ -66,7 +66,7 @@ export function InnovationLab() {
                 {featured.badge}
               </span>
               <div className="absolute inset-x-4 bottom-4 space-y-2">
-                <p className="text-sm font-semibold leading-snug text-white">
+                <p className="text-sm leading-snug font-semibold text-white">
                   {featured.description}
                 </p>
                 {featured.ctaLabel && (
@@ -97,7 +97,7 @@ export function InnovationLab() {
               <span className="absolute top-2.5 left-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-neutral-900">
                 {item.badge}
               </span>
-              <p className="absolute inset-x-2.5 bottom-2.5 text-[11px] font-medium leading-tight text-white">
+              <p className="absolute inset-x-2.5 bottom-2.5 text-[11px] leading-tight font-medium text-white">
                 {item.description}
               </p>
             </Link>
@@ -107,4 +107,3 @@ export function InnovationLab() {
     </section>
   );
 }
-

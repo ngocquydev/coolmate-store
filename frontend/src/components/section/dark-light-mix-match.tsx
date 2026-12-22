@@ -5,10 +5,10 @@ import { MIX_MATCH_CONFIG, MIX_MATCH_ITEMS } from "./constants/dark-light";
 
 export function DarkLightMixMatch() {
   return (
-    <section className="w-full bg-dark-section py-10 text-white lg:py-14">
+    <section className="bg-dark-section w-full py-10 text-white lg:py-14">
       <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 sm:px-6 lg:space-y-8 lg:px-10">
         <div className="space-y-1.5">
-          <p className="text-xs font-bold tracking-wider text-doom-lime uppercase">
+          <p className="text-doom-lime text-xs font-bold tracking-wider uppercase">
             {MIX_MATCH_CONFIG.eyebrow}
           </p>
           <h2 className="text-3xl font-bold tracking-tight uppercase sm:text-4xl">
@@ -32,7 +32,7 @@ export function DarkLightMixMatch() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
 
-              <span className="absolute top-3 left-3 rounded-full bg-neutral-950/85 px-3 py-1 text-[11px] font-bold tracking-wide text-doom-lime uppercase backdrop-blur-sm">
+              <span className="text-doom-lime absolute top-3 left-3 rounded-full bg-neutral-950/85 px-3 py-1 text-[11px] font-bold tracking-wide uppercase backdrop-blur-sm">
                 {item.label}
               </span>
 
@@ -52,4 +52,3 @@ export function DarkLightMixMatch() {
     </section>
   );
 }
-

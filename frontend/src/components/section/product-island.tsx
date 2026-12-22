@@ -224,7 +224,7 @@ function NewArrivalsBanner({
 }) {
   return (
     <div className="flex justify-between gap-3 pr-5 max-lg:flex-col lg:items-center lg:pr-10">
-      <h2 className="text-[28px] font-semibold leading-[34px] text-neutral-900 lg:text-[40px] lg:font-medium lg:leading-[54px]">
+      <h2 className="text-[28px] leading-[34px] font-semibold text-neutral-900 lg:text-[40px] lg:leading-[54px] lg:font-medium">
         {header.title}
       </h2>
 
@@ -233,7 +233,7 @@ function NewArrivalsBanner({
           <Link
             key={item.href}
             href={item.href}
-            className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-neutral-900 px-3 pt-1.5 pb-2 text-[13px] text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white lg:flex-none lg:gap-2 lg:px-6 lg:py-2 lg:text-sm lg:uppercase"
+            className="flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-neutral-900 px-3 pt-1.5 pb-2 text-[13px] whitespace-nowrap text-neutral-900 transition-colors hover:bg-neutral-900 hover:text-white lg:flex-none lg:gap-2 lg:px-6 lg:py-2 lg:text-sm lg:uppercase"
           >
             {item.label}
             <ArrowRight className="size-3 lg:size-4" strokeWidth={1.5} />

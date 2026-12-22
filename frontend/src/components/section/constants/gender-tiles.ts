@@ -41,8 +41,7 @@ export const GENDER_TILES: GenderTileItem[] = [
     href: "/nu",
     desktopImage:
       "https://mcdn.coolmate.me/uploads/2026/11/06/wm.jpg?aio=w-1280",
-    mobileImage:
-      "https://mcdn.coolmate.me/uploads/2026/11/05/2.jpg?aio=w-768",
+    mobileImage: "https://mcdn.coolmate.me/uploads/2026/11/05/2.jpg?aio=w-768",
     ctaLabel: "Mua ngay",
     chips: [
       { label: "Áo", href: "/collection/ao-nu" },
@@ -57,4 +56,3 @@ export const GENDER_TILES: GenderTileItem[] = [
     ],
   },
 ];
-

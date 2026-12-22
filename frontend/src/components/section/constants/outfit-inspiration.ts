@@ -14,13 +14,15 @@ export const OUTFIT_INSPIRATION_CONFIG = {
 export const OUTFIT_INSPIRATION_ITEMS: OutfitInspirationItem[] = [
   {
     id: "e1d1f249",
-    image: "https://n7media.coolmate.me/uploads/2026/11/27/image-4.jpg?aio=w-192",
+    image:
+      "https://n7media.coolmate.me/uploads/2026/11/27/image-4.jpg?aio=w-192",
     alt: "e1d1f249",
     href: "/collection/do-thu-dong",
   },
   {
     id: "601e5622",
-    image: "https://n7media.coolmate.me/uploads/2026/11/27/image-1.jpg?aio=w-192",
+    image:
+      "https://n7media.coolmate.me/uploads/2026/11/27/image-1.jpg?aio=w-192",
     alt: "601e5622",
     href: "/collection/coolmate-xmas-2026",
   },
@@ -33,7 +35,8 @@ export const OUTFIT_INSPIRATION_ITEMS: OutfitInspirationItem[] = [
   },
   {
     id: "f85960e3",
-    image: "https://n7media.coolmate.me/uploads/2026/11/27/image-2.jpg?aio=w-192",
+    image:
+      "https://n7media.coolmate.me/uploads/2026/11/27/image-2.jpg?aio=w-192",
     alt: "f85960e3",
     href: "/collection/the-thao",
   },

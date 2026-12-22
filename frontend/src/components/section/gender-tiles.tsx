@@ -34,7 +34,7 @@ export function GenderTiles() {
             />
 
             <div className="pointer-events-none relative flex flex-col items-start gap-4 text-white lg:gap-6">
-              <h3 className="text-[32px] font-semibold leading-10 lg:text-5xl lg:leading-[56px]">
+              <h3 className="text-[32px] leading-10 font-semibold lg:text-5xl lg:leading-[56px]">
                 {tile.title}
               </h3>
 
@@ -64,4 +64,3 @@ export function GenderTiles() {
     </section>
   );
 }
-

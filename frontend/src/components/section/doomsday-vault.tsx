@@ -6,7 +6,7 @@ export function DoomsdayVault() {
   return (
     <section className="w-full bg-black py-10 lg:py-14">
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
-        <div className="relative flex flex-col overflow-hidden rounded-2xl bg-doom-lime text-doom-lime-text lg:flex-row lg:items-center">
+        <div className="bg-doom-lime text-doom-lime-text relative flex flex-col overflow-hidden rounded-2xl lg:flex-row lg:items-center">
           {/* Left content */}
           <div className="flex flex-1 flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10">
             <div className="relative aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-xl bg-neutral-900 shadow-lg">
@@ -24,7 +24,7 @@ export function DoomsdayVault() {
                 {DOOMSDAY_VAULT_CONFIG.eyebrow}
               </p>
 
-              <h2 className="text-3xl font-extrabold leading-tight tracking-tight uppercase sm:text-4xl">
+              <h2 className="text-3xl leading-tight font-extrabold tracking-tight uppercase sm:text-4xl">
                 {DOOMSDAY_VAULT_CONFIG.titleLines.map((line) => (
                   <span key={line} className="block">
                     {line}
@@ -57,4 +57,3 @@ export function DoomsdayVault() {
     </section>
   );
 }
-

@@ -21,7 +21,7 @@ export function OutfitInspiration() {
   return (
     <section className="w-full">
       <div className="flex w-full flex-col gap-3 overflow-hidden pt-5 lg:flex-row lg:items-center lg:gap-12 lg:px-10 lg:pt-9">
-        <h2 className="shrink-0 whitespace-nowrap px-4 text-2xl font-semibold leading-[35px] text-[#020817] lg:px-0 lg:text-[40px] lg:font-medium lg:leading-[54px]">
+        <h2 className="shrink-0 px-4 text-2xl leading-[35px] font-semibold whitespace-nowrap text-[#020817] lg:px-0 lg:text-[40px] lg:leading-[54px] lg:font-medium">
           {OUTFIT_INSPIRATION_CONFIG.title}
         </h2>
 
@@ -51,7 +51,7 @@ export function OutfitInspiration() {
             ref={scrollRef}
             role="region"
             aria-roledescription="carousel"
-            className="flex items-center gap-3 overflow-x-auto scroll-smooth px-4 py-1 [scrollbar-width:none] lg:gap-7 lg:px-0 [&::-webkit-scrollbar]:hidden"
+            className="flex [scrollbar-width:none] items-center gap-3 overflow-x-auto scroll-smooth px-4 py-1 lg:gap-7 lg:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {OUTFIT_INSPIRATION_ITEMS.map((item) => (
               <Link
@@ -61,7 +61,7 @@ export function OutfitInspiration() {
                 className="group flex shrink-0 cursor-pointer flex-col items-center gap-1.5"
               >
                 <div
-                  className="size-story shrink-0 rounded-full p-[2px] transition-transform duration-200 lg:size-story-lg lg:p-[3px] lg:hover:scale-105"
+                  className="size-story lg:size-story-lg shrink-0 rounded-full p-[2px] transition-transform duration-200 lg:p-[3px] lg:hover:scale-105"
                   style={{
                     background:
                       "linear-gradient(135deg, #2563eb 0%, #a855f7 100%)",

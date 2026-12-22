@@ -1,10 +1,23 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Search, ShoppingBag, User } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Search,
+  ShoppingBag,
+  User,
+} from "lucide-react";
+import { AuthModal } from "@/components/modals/auth-modal";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { cn } from "@/lib/utils";
 import {
   HEADER_ACTIONS,
   HEADER_BRAND,
   HEADER_LANGUAGE,
+  HEADER_MEGA_MENUS,
   HEADER_NAV_ITEMS,
   HEADER_PROMO,
   HEADER_SALE_ITEM,
@@ -14,6 +27,10 @@ import {
 } from "./constants/header";
 
 export function Header() {
+  const [authOpen, setAuthOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const megaMenu = activeMenu ? HEADER_MEGA_MENUS[activeMenu] : undefined;
+
   return (
     <header className="sticky top-0 z-50 w-full bg-white">
       {/* Top utility bar */}
@@ -66,7 +83,10 @@ export function Header() {
       </div>
 
       {/* Main header */}
-      <div className="border-b border-zinc-200 bg-white">
+      <div
+        className="relative border-b border-zinc-200 bg-white"
+        onMouseLeave={() => setActiveMenu(null)}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Logo */}
           <Link
@@ -91,18 +111,31 @@ export function Header() {
           </Link>
 
           {/* Navigation */}
-          <nav className="hidden items-center gap-6 text-xs font-bold tracking-wide text-zinc-900 lg:flex">
-            {HEADER_NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap transition-colors hover:text-blue-700"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav className="hidden h-full items-center gap-6 text-xs font-bold tracking-wide text-zinc-900 lg:flex">
+            {HEADER_NAV_ITEMS.map((item) => {
+              const isActive = activeMenu === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onMouseEnter={() =>
+                    setActiveMenu(
+                      HEADER_MEGA_MENUS[item.href] ? item.href : null
+                    )
+                  }
+                  className={cn(
+                    "relative flex h-full items-center whitespace-nowrap transition-colors hover:text-blue-700",
+                    isActive &&
+                      "text-blue-700 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-black"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <Link
               href={HEADER_SALE_ITEM.href}
+              onMouseEnter={() => setActiveMenu(null)}
               className="relative whitespace-nowrap text-red-600 transition-opacity hover:opacity-80"
             >
               <span className="absolute -top-3 -right-3 text-[10px] font-bold text-red-600">
@@ -143,13 +176,14 @@ export function Header() {
 
             <ThemeToggle />
 
-            <Link
-              href={HEADER_ACTIONS.account.href}
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
               aria-label={HEADER_ACTIONS.account.ariaLabel}
-              className="rounded-full p-2 text-zinc-900 transition-colors hover:bg-zinc-100"
+              className="cursor-pointer rounded-full p-2 text-zinc-900 transition-colors hover:bg-zinc-100"
             >
               <User className="h-5 w-5 fill-current" />
-            </Link>
+            </button>
 
             <Link
               href={HEADER_ACTIONS.cart.href}
@@ -160,6 +194,135 @@ export function Header() {
             </Link>
           </div>
         </div>
+
+        {/* Mega Menu Dropdown */}
+        {megaMenu && (
+          <div className="absolute inset-x-0 top-full z-50 hidden border-t border-zinc-200 bg-white shadow-xl lg:block">
+            <div className="mx-auto flex max-w-7xl">
+              {/* Left Content */}
+              <div className="flex flex-1 flex-col justify-between">
+                {megaMenu.type === "columns" ? (
+                  <div className="grid grid-cols-5 gap-6 px-8 py-7">
+                    {megaMenu.columns.map((col) => (
+                      <div key={col.title} className="space-y-3">
+                        <Link
+                          href={col.href}
+                          onClick={() => setActiveMenu(null)}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-zinc-900 uppercase hover:text-blue-700"
+                        >
+                          {col.title}
+                          <ArrowRight className="size-3.5 text-blue-700" />
+                        </Link>
+                        {col.links.length > 0 && (
+                          <ul className="space-y-2 text-xs text-zinc-600">
+                            {col.links.map((link) => (
+                              <li key={link.href}>
+                                <Link
+                                  href={link.href}
+                                  onClick={() => setActiveMenu(null)}
+                                  className={cn(
+                                    "transition-colors hover:text-blue-700",
+                                    link.highlight === "blue" &&
+                                      "font-semibold text-blue-700",
+                                    link.highlight === "bold" &&
+                                      "font-semibold text-zinc-900"
+                                  )}
+                                >
+                                  {link.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 divide-x divide-zinc-200 py-7">
+                    {megaMenu.groups.map((group) => (
+                      <div key={group.title} className="space-y-4 px-8">
+                        <Link
+                          href={group.href}
+                          onClick={() => setActiveMenu(null)}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-zinc-900 uppercase hover:text-blue-700"
+                        >
+                          {group.title}
+                          <ArrowRight className="size-3.5 text-blue-700" />
+                        </Link>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                          {group.items.map((sport) => (
+                            <Link
+                              key={sport.href}
+                              href={sport.href}
+                              onClick={() => setActiveMenu(null)}
+                              className="group flex items-center gap-2.5 text-xs text-zinc-700 hover:text-blue-700"
+                            >
+                              <div className="relative size-8 shrink-0 overflow-hidden rounded-full bg-zinc-100">
+                                <Image
+                                  src={sport.image}
+                                  alt={sport.label}
+                                  fill
+                                  sizes="32px"
+                                  className="object-cover"
+                                />
+                              </div>
+                              <span className="leading-snug font-medium">
+                                {sport.label}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Bottom Bar */}
+                <div className="flex items-center gap-6 border-t border-zinc-100 bg-zinc-50 px-8 py-3.5 text-xs">
+                  <span className="font-medium text-zinc-500 uppercase">
+                    {megaMenu.bottomLabel}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-5 font-bold text-zinc-900 uppercase">
+                    {megaMenu.bottomLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setActiveMenu(null)}
+                        className="transition-colors hover:text-blue-700"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Promo Cards */}
+              <div className="flex w-64 shrink-0 flex-col gap-3 border-l border-zinc-200 p-5">
+                {megaMenu.promos.map((promo) => (
+                  <Link
+                    key={promo.href}
+                    href={promo.href}
+                    onClick={() => setActiveMenu(null)}
+                    className="group relative aspect-[16/10] overflow-hidden rounded-lg bg-zinc-100"
+                  >
+                    <Image
+                      src={promo.image}
+                      alt={promo.title}
+                      fill
+                      sizes="240px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                    <span className="absolute inset-x-3 bottom-2.5 text-xs leading-tight font-bold text-white">
+                      {promo.title}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Promo bar */}
@@ -172,6 +335,8 @@ export function Header() {
           {HEADER_PROMO.ctaLabel}
         </Link>
       </div>
+
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </header>
   );
 }
