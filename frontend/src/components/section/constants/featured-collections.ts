@@ -56,7 +56,8 @@ export const FEATURED_COLLECTIONS: FeaturedCollectionItem[] = [
   {
     id: "an-truong-x-coolmate",
     title: "AN TRƯƠNG X COOLMATE",
-    image: "https://mcdn.coolmate.me/uploads/2026/11/05/CM-05630_1.jpg?aio=w-768",
+    image:
+      "https://mcdn.coolmate.me/uploads/2026/11/05/CM-05630_1.jpg?aio=w-768",
     href: "/an-truong-x-coolmate",
   },
   {
@@ -88,4 +89,3 @@ export const FEATURED_COLLECTIONS: FeaturedCollectionItem[] = [
     href: "/collection/zero-mark-collection",
   },
 ];
-

@@ -67,4 +67,3 @@ export const DOOMSDAY_VAULT_CONFIG = {
     "https://mcdn.coolmate.me/uploads/2026/12/10/TRONG_BST-_DESK.jpg?aio=w-768",
   imageAlt: "Dark Light Collection - Doomsday Vault Special Box",
 } as const;
-

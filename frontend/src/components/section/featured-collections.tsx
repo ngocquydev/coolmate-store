@@ -8,9 +8,9 @@ import {
 
 export function FeaturedCollections() {
   return (
-    <section className="mx-auto w-full max-w-[1440px] space-y-5 px-5 py-10 pr-0 lg:space-y-10 lg:py-15 lg:pl-10 lg:pr-0">
+    <section className="mx-auto w-full max-w-[1440px] space-y-5 px-5 py-10 pr-0 lg:space-y-10 lg:py-15 lg:pr-0 lg:pl-10">
       <div className="flex items-baseline justify-between gap-3 pr-4 lg:items-center lg:pr-10">
-        <h2 className="text-[28px] font-semibold leading-[34px] text-neutral-900 lg:text-[40px] lg:font-medium lg:leading-[54px]">
+        <h2 className="text-[28px] leading-[34px] font-semibold text-neutral-900 lg:text-[40px] lg:leading-[54px] lg:font-medium">
           {FEATURED_COLLECTIONS_CONFIG.title}
         </h2>
         <Link
@@ -25,7 +25,7 @@ export function FeaturedCollections() {
       <div
         role="region"
         aria-roledescription="carousel"
-        className="flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth pr-4 [scrollbar-width:none] lg:gap-5 lg:pr-10 [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory [scrollbar-width:none] gap-2 overflow-x-auto scroll-smooth pr-4 lg:gap-5 lg:pr-10 [&::-webkit-scrollbar]:hidden"
       >
         {FEATURED_COLLECTIONS.map((item) => (
           <Link
@@ -45,7 +45,7 @@ export function FeaturedCollections() {
               className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-black/55"
             />
             <div className="absolute inset-x-4 bottom-4 flex flex-col items-start gap-1 text-white lg:inset-x-5 lg:bottom-6">
-              <h3 className="text-lg font-semibold leading-6 uppercase lg:text-2xl lg:normal-case lg:leading-[35px]">
+              <h3 className="text-lg leading-6 font-semibold uppercase lg:text-2xl lg:leading-[35px] lg:normal-case">
                 {item.title}
               </h3>
               <span className="flex items-center gap-1 border-b border-neutral-50 py-1 text-xs">
@@ -59,4 +59,3 @@ export function FeaturedCollections() {
     </section>
   );
 }
-

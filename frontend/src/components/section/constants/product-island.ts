@@ -1192,4 +1192,3 @@ export const BEST_SELLER_SECTION: ProductIslandConfig = {
     },
   ],
 };
-

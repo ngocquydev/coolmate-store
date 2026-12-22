@@ -14,4 +14,3 @@ export function SnowflakeIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-

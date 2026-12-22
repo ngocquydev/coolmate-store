@@ -6,6 +6,8 @@ import { FeaturedCollections } from "@/components/section/featured-collections";
 import { InnovationLab } from "@/components/section/innovation-lab";
 import { DarkLightMixMatch } from "@/components/section/dark-light-mix-match";
 import { DoomsdayVault } from "@/components/section/doomsday-vault";
+import { Community } from "@/components/section/community";
+import { Benefits } from "@/components/section/benefits";
 import {
   BEST_SELLER_SECTION,
   FLASH_SALE_SECTION,
@@ -27,6 +29,8 @@ export function HomePage() {
       <InnovationLab />
       <DarkLightMixMatch />
       <DoomsdayVault />
+      <Community />
+      <Benefits />
     </div>
   );
 }

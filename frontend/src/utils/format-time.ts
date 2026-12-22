@@ -9,4 +9,3 @@ export function formatTime(totalSeconds: number): [string, string, string] {
     String(secs).padStart(2, "0"),
   ];
 }
-
