@@ -1,0 +1,18 @@
+import { z } from 'zod';
+
+export const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
+  PORT_BE: z.coerce.number().int().default(3000),
+  DATABASE_URL: z.url(),
+  REDIS_URL: z.url().optional(),
+  // Signs the access tokens: at least 32 bytes.
+  JWT_SECRET: z.string().min(32),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function validateEnv(config: Record<string, unknown>): Env {
+  return envSchema.parse(config);
+}

@@ -1,10 +1,11 @@
 import path from 'node:path';
 import { config } from 'dotenv';
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { JsonLoggerService } from './v1/monitoring/logger/json-logger.service.js';
-import { isMonitoringEnabled } from './v1/config/monitoring.config.js';
+import { isMonitoringEnabled } from './v1/common/config/monitoring.config.js';
 
 const rootEnvLocal = path.resolve(import.meta.dirname, '../..', '.env.local');
 config({ path: [rootEnvLocal, '../.env.local', '.env'] });
@@ -22,6 +23,13 @@ async function bootstrap() {
   }
 
   app.enableShutdownHooks();
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Coolmate Store API')

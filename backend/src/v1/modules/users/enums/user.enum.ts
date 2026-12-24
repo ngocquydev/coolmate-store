@@ -14,7 +14,6 @@ export enum AuthProvider {
   LOCAL = 'local',
   GOOGLE = 'google',
   FACEBOOK = 'facebook',
-  ZALO = 'zalo',
 }
 
 export enum CoolClubTier {

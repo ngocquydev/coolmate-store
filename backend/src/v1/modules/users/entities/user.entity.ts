@@ -31,6 +31,14 @@ export class User {
 
   @Column({
     type: 'varchar',
+    length: 50,
+    unique: true,
+    nullable: true,
+  })
+  username: string | null;
+
+  @Column({
+    type: 'varchar',
     length: 255,
     unique: true,
     nullable: true,
@@ -40,7 +48,6 @@ export class User {
   @Column({
     type: 'varchar',
     length: 20,
-    unique: true,
     nullable: true,
   })
   phone: string | null;
