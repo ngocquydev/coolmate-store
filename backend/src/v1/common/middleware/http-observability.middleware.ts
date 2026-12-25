@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import { Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import { requestContext } from '../monitoring/context/request-context.js';
-import { JsonLoggerService } from '../monitoring/logger/json-logger.service.js';
-import { MetricsService } from '../monitoring/metrics/metrics.service.js';
+import { requestContext } from '../../monitoring/context/request-context.js';
+import { JsonLoggerService } from '../../monitoring/logger/json-logger.service.js';
+import { MetricsService } from '../../monitoring/metrics/metrics.service.js';
 import { isMonitoringEnabled } from '../config/monitoring.config.js';
 
 const REQUEST_ID_HEADER = 'x-request-id';

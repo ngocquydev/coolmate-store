@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { isMonitoringEnabled } from '../../config/monitoring.config.js';
+import { isMonitoringEnabled } from '../../common/config/monitoring.config.js';
 import { MetricsService } from './metrics.service.js';
 
 @ApiTags('Monitoring')

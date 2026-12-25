@@ -10,8 +10,8 @@ import { HealthService } from './health/health.service.js';
 import { JsonLoggerService } from './logger/json-logger.service.js';
 import { MetricsController } from './metrics/metrics.controller.js';
 import { MetricsService } from './metrics/metrics.service.js';
-import { isMonitoringEnabled } from '../config/monitoring.config.js';
-import { HttpObservabilityMiddleware } from '../middleware/http-observability.middleware.js';
+import { isMonitoringEnabled } from '../common/config/monitoring.config.js';
+import { HttpObservabilityMiddleware } from '../common/middleware/http-observability.middleware.js';
 
 @Global()
 @Module({

@@ -2,7 +2,7 @@ import {
   REDACTED_VALUE,
   isSensitiveKey,
   maskStringValue,
-} from '../../utils/pii.util.js';
+} from '../../common/utils/pii.util.js';
 
 export { REDACTED_VALUE };
 
