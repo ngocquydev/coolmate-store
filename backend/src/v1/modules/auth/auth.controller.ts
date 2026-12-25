@@ -13,6 +13,9 @@ import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { JwtAuthGuard } from './guards/jwt.guard.js';
 import { LocalGuard } from './guards/local.guard.js';
+import { AuthProvider } from '../users/entities/user.entity.js';
+import { GoogleAuthGuard } from './guards/google.guard.js';
+import type { GoogleOAuthUser } from './strategies/google.strategy.js';
 import { UsersService } from '../users/users.service.js';
 
 @ApiTags('Auth')
@@ -48,6 +51,35 @@ export class AuthController {
   login(@Req() req: Request) {
     return req.user;
   }
+
+  @Post('refresh')
+  @ApiOperation({ summary: 'Làm mới accessToken bằng refreshToken' })
+  @ApiBody({ type: RefreshTokenDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Cấp lại cặp accessToken và refreshToken mới',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Refresh token không hợp lệ hoặc đã hết hạn',
+  })
+  refresh(@Body() refreshTokenDto: RefreshTokenDto) {
+    return this.authService.refreshTokens(refreshTokenDto.refreshToken);
+  }
+
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  @ApiOperation({
+    summary: 'Callback từ Google OAuth2, trả về accessToken và refreshToken',
+  })
+  googleAuthCallback(@Req() req: Request) {
+    const googleUser = req.user as GoogleOAuthUser;
+    return this.authService.oauthLogin({
+      ...googleUser,
+      authProvider: AuthProvider.GOOGLE,
+    });
+  }
+
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)

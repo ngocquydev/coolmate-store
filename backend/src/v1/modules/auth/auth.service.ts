@@ -102,20 +102,57 @@ export class AuthService {
   }
 
   async logout(refreshToken: string): Promise<{ message: string }> {
+    let payload: { sub: string; type?: string };
     try {
-      const payload = this.refreshJwtService.verify<{ sub: string }>(
+      payload = this.refreshJwtService.verify<{ sub: string; type?: string }>(
         refreshToken,
       );
-      if (payload.sub) {
-        await this.redisService.del(
-          `auth:access:${payload.sub}`,
-          `auth:refresh:${payload.sub}`,
-        );
-      }
     } catch {
-      // Token hết hạn hoặc không hợp lệ vẫn trả về thành công
+      throw new UnauthorizedException(
+        'Refresh token không hợp lệ hoặc đã hết hạn',
+      );
     }
+
+    if (payload.type !== 'refresh' || !payload.sub) {
+      throw new UnauthorizedException('Refresh token không hợp lệ');
+    }
+
+    const storedToken = await this.redisService.get(
+      `auth:refresh:${payload.sub}`,
+    );
+    if (!storedToken || storedToken !== refreshToken) {
+      throw new UnauthorizedException(
+        'Refresh token đã bị thu hồi hoặc không hợp lệ',
+      );
+    }
+
+    await this.redisService.del(
+      `auth:access:${payload.sub}`,
+      `auth:refresh:${payload.sub}`,
+    );
+
     return { message: 'Đăng xuất thành công' };
+  }
+
+  async oauthLogin(data: {
+    email: string;
+    fullName: string;
+    authProvider: AuthProvider;
+  }): Promise<AuthTokens> {
+    const email = data.email.trim().toLowerCase();
+    let user = await this.userRepository.findOne({ where: { email } });
+
+    if (!user) {
+      user = await this.usersService.create({
+        email,
+        fullName: data.fullName,
+        authProvider: data.authProvider,
+      });
+    } else if (!user.isActive) {
+      throw new UnauthorizedException('Tài khoản đã bị khóa');
+    }
+
+    return this.issueTokens(user);
   }
 
   private async issueTokens(user: User): Promise<AuthTokens> {

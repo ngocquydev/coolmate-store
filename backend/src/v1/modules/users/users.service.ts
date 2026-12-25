@@ -54,7 +54,6 @@ export class UsersService {
         phone,
         passwordHash: createUserDto.passwordHash ?? null,
         fullName: createUserDto.fullName.trim(),
-        avatarUrl: createUserDto.avatarUrl ?? null,
         gender: createUserDto.gender ?? null,
         authProvider,
       });
@@ -92,9 +91,5 @@ export class UsersService {
 
   update(id: number, _updateUserDto: UpdateUserDto) {
     return `This action updates a #${id} user`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} user`;
   }
 }
