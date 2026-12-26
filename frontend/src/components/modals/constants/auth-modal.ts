@@ -9,15 +9,21 @@ export const AUTH_MODAL_CONFIG = {
     { id: "cashback", label: "Hoàn tiền CoolCash" },
   ],
   socialTitle: "Đăng nhập hoặc đăng ký (miễn phí)",
-  qrTooltip:
-    "Quét mã bằng camera điện thoại, hoặc QR trên Zalo Mini App của Coolmate",
+  socialProviders: {
+    google: { ariaLabel: "Google", short: "G" },
+    facebook: { ariaLabel: "Facebook", short: "f" },
+  },
   dividerText: "Hoặc",
+  closeAriaLabel: "Đóng",
+  togglePasswordAriaLabel: "Hiện/ẩn mật khẩu",
+  submittingLabel: "Đang xử lý...",
   login: {
     usernamePlaceholder: "Tên đăng nhập",
     passwordPlaceholder: "Mật khẩu",
     submitLabel: "ĐĂNG NHẬP",
     registerLink: "Đăng ký tài khoản mới",
     forgotLink: "Quên mật khẩu",
+    failedFallback: "Đăng nhập thất bại, vui lòng thử lại",
   },
   register: {
     namePlaceholder: "Họ và tên",
@@ -29,6 +35,7 @@ export const AUTH_MODAL_CONFIG = {
     agreeHref: "/policy/privacy",
     submitLabel: "ĐĂNG KÝ TÀI KHOẢN",
     loginLink: "Đã có tài khoản? Đăng nhập",
+    failedFallback: "Đăng ký thất bại, vui lòng thử lại",
   },
   forgot: {
     title: "Cấp lại mật khẩu",
@@ -36,6 +43,4 @@ export const AUTH_MODAL_CONFIG = {
     submitLabel: "Gửi yêu cầu",
     backToLogin: "Quay lại đăng nhập",
   },
-  verifyLabel: "Xác minh bạn là con người",
-  verifySuccess: "Thành công!",
 } as const;

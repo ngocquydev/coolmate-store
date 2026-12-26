@@ -14,9 +14,17 @@ export interface AuthUser {
   email: string | null;
   phone: string | null;
   fullName: string;
+  gender?: "male" | "female" | "other" | null;
+  authProvider?: "local" | "google" | "facebook";
   role: string;
   coolclubTier: string;
   coolcashBalance: number;
+  coolcashPending?: number;
+  totalSpent?: number;
+  birthday?: string | null;
+  height?: number | null;
+  weight?: number | null;
+  createdAt?: string;
 }
 
 interface AuthState {
@@ -27,6 +35,7 @@ interface AuthState {
   loginLocal: (payload: LoginPayload) => Promise<void>;
   registerLocal: (payload: RegisterPayload) => Promise<void>;
   fetchMe: () => Promise<void>;
+  updateLocalUser: (patch: Partial<AuthUser>) => void;
   logout: () => Promise<void>;
 }
 
@@ -82,6 +91,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     } finally {
       set({ isLoading: false });
     }
+  },
+
+  updateLocalUser: (patch: Partial<AuthUser>) => {
+    set((state) => ({
+      user: state.user ? { ...state.user, ...patch } : null,
+    }));
   },
 
   logout: async () => {

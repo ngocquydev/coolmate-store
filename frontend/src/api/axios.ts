@@ -17,4 +17,14 @@ api.interceptors.response.use(
   (error: AxiosError) => Promise.reject(error)
 );
 
+export function extractApiErrorMessage(
+  error: unknown,
+  fallback: string
+): string {
+  const apiMessage = (
+    error as { response?: { data?: { message?: string | string[] } } }
+  )?.response?.data?.message;
+  return Array.isArray(apiMessage) ? apiMessage[0] : apiMessage || fallback;
+}
+
 export default api;
