@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -6,15 +7,34 @@ import {
   hashPassword,
   verifyPassword,
 } from '../../common/utils/password.util.js';
+import { RedisService } from '../redis/redis.service.js';
 import { AuthProvider, User } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
-import { RedisService } from '../redis/redis.service.js';
 
 export interface AuthTokens {
+  sub: string;
+  sid: string;
+  user: Omit<User, 'passwordHash'>;
   accessToken: string;
   refreshToken: string;
+}
+
+export interface RedisSessionData {
+  userId: string;
+  username: string | null;
+  role: string;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface ResolvedSessionUser {
+  sub: string;
+  userId: string;
+  username: string | null;
+  role: string;
+  sid: string;
 }
 
 @Injectable()
@@ -28,6 +48,14 @@ export class AuthService {
     private readonly refreshJwtService: JwtService,
     private readonly redisService: RedisService,
   ) {}
+
+  getAccessTtlSeconds(): number {
+    return Number(process.env.JWT_ACCESS_TTL_SECONDS) || 3600;
+  }
+
+  getRefreshTtlSeconds(): number {
+    return Number(process.env.JWT_REFRESH_TTL_SECONDS) || 604800;
+  }
 
   async register(registerDto: RegisterDto): Promise<AuthTokens> {
     const passwordHash = hashPassword(registerDto.password);
@@ -62,6 +90,37 @@ export class AuthService {
     }
 
     return this.issueTokens(user);
+  }
+
+  async resolveSessionBySid(sid: string): Promise<ResolvedSessionUser> {
+    const sessionKey = this.getSessionKey(sid);
+    const session =
+      await this.redisService.getJson<RedisSessionData>(sessionKey);
+
+    if (!session) {
+      throw new UnauthorizedException(
+        'Phiên đăng nhập không tồn tại hoặc đã hết hạn',
+      );
+    }
+
+    try {
+      const payload = this.jwtService.verify<{
+        sub: string;
+        username: string | null;
+        role: string;
+      }>(session.accessToken);
+
+      return {
+        sub: payload.sub,
+        userId: payload.sub,
+        username: payload.username,
+        role: payload.role,
+        sid,
+      };
+    } catch {
+      // Access token trong Redis đã hết hạn -> tự động dùng refreshToken trong Redis để cấp mới
+      return this.refreshSessionInRedis(sid, session);
+    }
   }
 
   async refreshTokens(refreshToken: string): Promise<AuthTokens> {
@@ -101,6 +160,34 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
+  async logoutBySession(
+    sid?: string,
+    refreshToken?: string,
+  ): Promise<{ message: string }> {
+    if (sid) {
+      const sessionKey = this.getSessionKey(sid);
+      const session =
+        await this.redisService.getJson<RedisSessionData>(sessionKey);
+
+      const keysToDelete = [sessionKey];
+      if (session?.userId) {
+        keysToDelete.push(
+          `auth:access:${session.userId}`,
+          `auth:refresh:${session.userId}`,
+        );
+      }
+
+      await this.redisService.del(...keysToDelete);
+      return { message: 'Đăng xuất thành công' };
+    }
+
+    if (refreshToken) {
+      return this.logout(refreshToken);
+    }
+
+    throw new UnauthorizedException('Không tìm thấy phiên đăng nhập');
+  }
+
   async logout(refreshToken: string): Promise<{ message: string }> {
     let payload: { sub: string; type?: string };
     try {
@@ -135,16 +222,32 @@ export class AuthService {
   }
 
   async oauthLogin(data: {
-    email: string;
+    email?: string;
+    username?: string;
     fullName: string;
     authProvider: AuthProvider;
   }): Promise<AuthTokens> {
-    const email = data.email.trim().toLowerCase();
-    let user = await this.userRepository.findOne({ where: { email } });
+    const email = data.email?.trim().toLowerCase();
+    const username = data.username?.trim().toLowerCase();
+
+    if (!email && !username) {
+      throw new UnauthorizedException(
+        'Không đủ thông tin định danh từ nhà cung cấp OAuth',
+      );
+    }
+
+    let user: User | null = null;
+    if (email) {
+      user = await this.userRepository.findOne({ where: { email } });
+    }
+    if (!user && username) {
+      user = await this.userRepository.findOne({ where: { username } });
+    }
 
     if (!user) {
       user = await this.usersService.create({
         email,
+        username,
         fullName: data.fullName,
         authProvider: data.authProvider,
       });
@@ -155,7 +258,81 @@ export class AuthService {
     return this.issueTokens(user);
   }
 
+  private async refreshSessionInRedis(
+    sid: string,
+    session: RedisSessionData,
+  ): Promise<ResolvedSessionUser> {
+    const sessionKey = this.getSessionKey(sid);
+    try {
+      const payload = this.refreshJwtService.verify<{
+        sub: string;
+        type?: string;
+      }>(session.refreshToken);
+      if (payload.type !== 'refresh' || payload.sub !== session.userId) {
+        throw new Error('Invalid refresh payload');
+      }
+    } catch {
+      await this.redisService.del(
+        sessionKey,
+        `auth:access:${session.userId}`,
+        `auth:refresh:${session.userId}`,
+      );
+      throw new UnauthorizedException(
+        'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại',
+      );
+    }
+
+    const user = await this.userRepository.findOne({
+      where: { id: session.userId, isActive: true },
+    });
+    if (!user) {
+      await this.redisService.del(sessionKey);
+      throw new UnauthorizedException(
+        'Tài khoản không tồn tại hoặc đã bị khóa',
+      );
+    }
+
+    const newAccessToken = this.jwtService.sign({
+      sub: user.id,
+      username: user.username,
+      role: user.role,
+    });
+    const newRefreshToken = this.refreshJwtService.sign({
+      sub: user.id,
+      type: 'refresh',
+    });
+
+    const accessTtl = this.getAccessTtlSeconds();
+    const refreshTtl = this.getRefreshTtlSeconds();
+    const updatedSession: RedisSessionData = {
+      userId: user.id,
+      username: user.username,
+      role: user.role,
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+    };
+
+    await Promise.all([
+      this.redisService.setJson(sessionKey, updatedSession, refreshTtl),
+      this.redisService.set(`auth:access:${user.id}`, newAccessToken, accessTtl),
+      this.redisService.set(
+        `auth:refresh:${user.id}`,
+        newRefreshToken,
+        refreshTtl,
+      ),
+    ]);
+
+    return {
+      sub: user.id,
+      userId: user.id,
+      username: user.username,
+      role: user.role,
+      sid,
+    };
+  }
+
   private async issueTokens(user: User): Promise<AuthTokens> {
+    const sid = crypto.randomBytes(32).toString('hex');
     const accessToken = this.jwtService.sign({
       sub: user.id,
       username: user.username,
@@ -166,10 +343,22 @@ export class AuthService {
       type: 'refresh',
     });
 
-    const accessTtl = Number(process.env.JWT_ACCESS_TTL_SECONDS) || 3600;
-    const refreshTtl = Number(process.env.JWT_REFRESH_TTL_SECONDS) || 604800;
+    const accessTtl = this.getAccessTtlSeconds();
+    const refreshTtl = this.getRefreshTtlSeconds();
+    const sessionData: RedisSessionData = {
+      userId: user.id,
+      username: user.username,
+      role: user.role,
+      accessToken,
+      refreshToken,
+    };
 
     await Promise.all([
+      this.redisService.setJson(
+        this.getSessionKey(sid),
+        sessionData,
+        refreshTtl,
+      ),
       this.redisService.set(`auth:access:${user.id}`, accessToken, accessTtl),
       this.redisService.set(
         `auth:refresh:${user.id}`,
@@ -178,6 +367,19 @@ export class AuthService {
       ),
     ]);
 
-    return { accessToken, refreshToken };
+    const safeUser = Object.assign({}, user) as Omit<User, 'passwordHash'>;
+    delete (safeUser as Partial<User>).passwordHash;
+
+    return {
+      sub: user.id,
+      sid,
+      user: safeUser,
+      accessToken,
+      refreshToken,
+    };
+  }
+
+  private getSessionKey(sid: string): string {
+    return `auth:session:${sid}`;
   }
 }

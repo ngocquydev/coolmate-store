@@ -13,7 +13,7 @@ export const AUTH_MODAL_CONFIG = {
     "Quét mã bằng camera điện thoại, hoặc QR trên Zalo Mini App của Coolmate",
   dividerText: "Hoặc",
   login: {
-    emailPlaceholder: "Email/SĐT của bạn",
+    usernamePlaceholder: "Tên đăng nhập",
     passwordPlaceholder: "Mật khẩu",
     submitLabel: "ĐĂNG NHẬP",
     registerLink: "Đăng ký tài khoản mới",
@@ -22,7 +22,7 @@ export const AUTH_MODAL_CONFIG = {
   register: {
     namePlaceholder: "Họ và tên",
     phonePlaceholder: "Số điện thoại",
-    emailPlaceholder: "Email",
+    usernamePlaceholder: "Tên đăng nhập",
     passwordPlaceholder: "Mật khẩu",
     agreePrefix: "Tôi đã đọc và đồng ý với",
     agreeLink: "chính sách bảo mật",

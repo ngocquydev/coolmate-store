@@ -22,6 +22,18 @@ async function bootstrap() {
     app.useLogger(app.get(JsonLoggerService));
   }
 
+  const allowedOrigins = (
+    process.env.CORS_ORIGINS ?? 'http://localhost:3001,http://localhost:3000'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  app.enableCors({
+    origin: allowedOrigins,
+    credentials: true,
+  });
+
   app.enableShutdownHooks();
   app.useGlobalPipes(
     new ValidationPipe({

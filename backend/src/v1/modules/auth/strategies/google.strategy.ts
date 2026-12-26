@@ -1,11 +1,14 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { type Profile, Strategy, type VerifyCallback } from 'passport-google-oauth20';
+import {
+  type Profile,
+  Strategy,
+  type VerifyCallback,
+} from 'passport-google-oauth20';
 
 export interface GoogleOAuthUser {
   email: string;
   fullName: string;
-  avatarUrl?: string;
 }
 
 @Injectable()
@@ -39,7 +42,6 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     const user: GoogleOAuthUser = {
       email,
       fullName: profile.displayName || email.split('@')[0],
-      avatarUrl: profile.photos?.[0]?.value,
     };
 
     done(null, user);

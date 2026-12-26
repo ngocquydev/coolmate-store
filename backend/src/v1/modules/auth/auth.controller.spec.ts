@@ -17,12 +17,15 @@ describe('AuthController', () => {
             generateJwt: vi.fn(),
             refreshTokens: vi.fn(),
             logout: vi.fn(),
-            getProfile: vi.fn(),
+            logoutBySession: vi.fn(),
+            resolveSessionBySid: vi.fn(),
+            getRefreshTtlSeconds: vi.fn().mockReturnValue(604800),
+            oauthLogin: vi.fn(),
           },
         },
         {
           provide: UsersService,
-          useValue: { findOne: vi.fn() },
+          useValue: { findOne: vi.fn(), getProfile: vi.fn() },
         },
       ],
     }).compile();

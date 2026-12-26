@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -6,17 +16,25 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
-import { AuthService } from './auth.service.js';
+import type { Request, Response } from 'express';
+import {
+  clearSessionCookie,
+  getCookieValue,
+  SESSION_COOKIE_NAME,
+  setSessionCookie,
+} from '../../common/utils/cookie.util.js';
+import { AuthProvider } from '../users/entities/user.entity.js';
+import { UsersService } from '../users/users.service.js';
+import { AuthService, type AuthTokens } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { FacebookAuthGuard } from './guards/facebook.guard.js';
+import { GoogleAuthGuard } from './guards/google.guard.js';
 import { JwtAuthGuard } from './guards/jwt.guard.js';
 import { LocalGuard } from './guards/local.guard.js';
-import { AuthProvider } from '../users/entities/user.entity.js';
-import { GoogleAuthGuard } from './guards/google.guard.js';
+import type { FacebookOAuthUser } from './strategies/facebook.strategy.js';
 import type { GoogleOAuthUser } from './strategies/google.strategy.js';
-import { UsersService } from '../users/users.service.js';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -27,7 +45,9 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  @ApiOperation({ summary: 'Đăng ký tài khoản mới' })
+  @ApiOperation({
+    summary: 'Đăng ký tài khoản mới (lưu token trên Redis, gắn sid cookie)',
+  })
   @ApiBody({ type: RegisterDto })
   @ApiResponse({ status: 201, description: 'Đăng ký thành công' })
   @ApiResponse({ status: 400, description: 'Dữ liệu đầu vào không hợp lệ' })
@@ -35,66 +55,142 @@ export class AuthController {
     status: 409,
     description: 'Tên đăng nhập hoặc email đã tồn tại',
   })
-  register(@Body() registerDto: RegisterDto) {
-    return this.authService.register(registerDto);
+  async register(
+    @Body() registerDto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.authService.register(registerDto);
+    setSessionCookie(res, session.sid, this.authService.getRefreshTtlSeconds());
+    return {
+      message: 'Đăng ký thành công',
+      user: session.user,
+    };
   }
 
   @Post('login')
+  @HttpCode(HttpStatus.OK)
   @UseGuards(LocalGuard)
-  @ApiOperation({ summary: 'Đăng nhập bằng tài khoản và mật khẩu' })
+  @ApiOperation({
+    summary: 'Đăng nhập (lưu access/refresh token trên Redis, gắn sid cookie)',
+  })
   @ApiBody({ type: LoginDto })
   @ApiResponse({
-    status: 201,
-    description: 'Đăng nhập thành công, trả về accessToken và refreshToken',
+    status: 200,
+    description: 'Đăng nhập thành công, trả về thông tin user',
   })
   @ApiResponse({ status: 401, description: 'Sai tài khoản hoặc mật khẩu' })
-  login(@Req() req: Request) {
-    return req.user;
+  login(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const session = req.user as AuthTokens;
+    setSessionCookie(res, session.sid, this.authService.getRefreshTtlSeconds());
+    return {
+      message: 'Đăng nhập thành công',
+      user: session.user,
+    };
   }
 
   @Post('refresh')
-  @ApiOperation({ summary: 'Làm mới accessToken bằng refreshToken' })
+  @ApiOperation({ summary: 'Làm mới phiên token trên Redis' })
   @ApiBody({ type: RefreshTokenDto })
   @ApiResponse({
     status: 201,
-    description: 'Cấp lại cặp accessToken và refreshToken mới',
+    description: 'Cấp lại cặp token mới trên Redis',
   })
   @ApiResponse({
     status: 401,
     description: 'Refresh token không hợp lệ hoặc đã hết hạn',
   })
-  refresh(@Body() refreshTokenDto: RefreshTokenDto) {
-    return this.authService.refreshTokens(refreshTokenDto.refreshToken);
+  async refresh(
+    @Body() refreshTokenDto: RefreshTokenDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.authService.refreshTokens(
+      refreshTokenDto.refreshToken,
+    );
+    setSessionCookie(res, session.sid, this.authService.getRefreshTtlSeconds());
+    return {
+      message: 'Làm mới phiên thành công',
+      user: session.user,
+    };
+  }
+
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  @ApiOperation({ summary: 'Chuyển hướng sang trang đăng nhập Google OAuth2' })
+  googleAuth() {
+    // Passport tự động redirect sang Google
   }
 
   @Get('google/callback')
   @UseGuards(GoogleAuthGuard)
   @ApiOperation({
-    summary: 'Callback từ Google OAuth2, trả về accessToken và refreshToken',
+    summary: 'Callback từ Google OAuth2 (lưu Redis session & redirect về FE)',
   })
-  googleAuthCallback(@Req() req: Request) {
+  async googleAuthCallback(@Req() req: Request, @Res() res: Response) {
     const googleUser = req.user as GoogleOAuthUser;
-    return this.authService.oauthLogin({
+    const session = await this.authService.oauthLogin({
       ...googleUser,
       authProvider: AuthProvider.GOOGLE,
     });
+    setSessionCookie(res, session.sid, this.authService.getRefreshTtlSeconds());
+
+    const frontendUrl =
+      process.env.FRONTEND_URL?.trim() || 'http://localhost:3001';
+    res.redirect(`${frontendUrl}/profile`);
+  }
+
+  @Get('facebook')
+  @UseGuards(FacebookAuthGuard)
+  @ApiOperation({ summary: 'Chuyển hướng sang trang đăng nhập Facebook OAuth2' })
+  facebookAuth() {
+    // Passport tự động redirect sang Facebook
+  }
+
+  @Get('facebook/callback')
+  @UseGuards(FacebookAuthGuard)
+  @ApiOperation({
+    summary: 'Callback từ Facebook OAuth2 (lưu Redis session & redirect về FE)',
+  })
+  async facebookAuthCallback(@Req() req: Request, @Res() res: Response) {
+    const facebookUser = req.user as FacebookOAuthUser;
+    const session = await this.authService.oauthLogin({
+      ...facebookUser,
+      authProvider: AuthProvider.FACEBOOK,
+    });
+    setSessionCookie(res, session.sid, this.authService.getRefreshTtlSeconds());
+
+    const frontendUrl =
+      process.env.FRONTEND_URL?.trim() || 'http://localhost:3001';
+    res.redirect(`${frontendUrl}/profile`);
   }
 
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Lấy thông tin user hiện tại từ JWT' })
+  @ApiOperation({
+    summary: 'Lấy thông tin user hiện tại từ Redis session (sid cookie) hoặc JWT',
+  })
   @ApiResponse({ status: 200, description: 'Thông tin user đầy đủ' })
-  @ApiResponse({ status: 401, description: 'Thiếu hoặc sai accessToken' })
+  @ApiResponse({ status: 401, description: 'Chưa đăng nhập hoặc phiên hết hạn' })
   getMe(@Req() req: Request) {
     const user = req.user as { userId?: string; sub?: string };
     return this.userService.getProfile(user.userId ?? user.sub ?? '');
   }
+
   @Post('logout')
-  @ApiOperation({ summary: 'Đăng xuất và thu hồi token trên Redis' })
-  @ApiBody({ type: RefreshTokenDto })
-  @ApiResponse({ status: 201, description: 'Đăng xuất thành công' })
-  logout(@Body() refreshTokenDto: RefreshTokenDto) {
-    return this.authService.logout(refreshTokenDto.refreshToken);
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Đăng xuất, xóa phiên & token khỏi Redis' })
+  @ApiResponse({ status: 200, description: 'Đăng xuất thành công' })
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body() body?: Partial<RefreshTokenDto>,
+  ) {
+    const sid = getCookieValue(req.headers.cookie, SESSION_COOKIE_NAME);
+    const result = await this.authService.logoutBySession(
+      sid,
+      body?.refreshToken,
+    );
+    clearSessionCookie(res);
+    return result;
   }
 }
