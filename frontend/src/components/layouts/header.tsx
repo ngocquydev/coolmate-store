@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   User,
 } from "lucide-react";
+import { useAuthStore } from "@/stores/auth.store";
 import { AuthModal } from "@/components/modals/auth-modal";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ import {
 
 export function Header() {
   const [authOpen, setAuthOpen] = useState(false);
+  const { isAuthenticated, user } = useAuthStore();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const megaMenu = activeMenu ? HEADER_MEGA_MENUS[activeMenu] : undefined;
 
@@ -176,14 +178,27 @@ export function Header() {
 
             <ThemeToggle />
 
-            <button
-              type="button"
-              onClick={() => setAuthOpen(true)}
-              aria-label={HEADER_ACTIONS.account.ariaLabel}
-              className="cursor-pointer rounded-full p-2 text-zinc-900 transition-colors hover:bg-zinc-100"
-            >
-              <User className="h-5 w-5 fill-current" />
-            </button>
+            {isAuthenticated ? (
+              <Link
+                href="/profile"
+                aria-label="Trang cá nhân"
+                className="flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-200"
+              >
+                <User className="h-4 w-4 fill-current" />
+                <span className="max-w-[90px] truncate max-sm:hidden">
+                  {user?.fullName || user?.username || "Tài khoản"}
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                aria-label={HEADER_ACTIONS.account.ariaLabel}
+                className="cursor-pointer rounded-full p-2 text-zinc-900 transition-colors hover:bg-zinc-100"
+              >
+                <User className="h-5 w-5 fill-current" />
+              </button>
+            )}
 
             <Link
               href={HEADER_ACTIONS.cart.href}

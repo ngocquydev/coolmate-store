@@ -6,7 +6,7 @@ Nền tảng thương mại điện tử **Coolmate Store** xây dựng theo ki�
 
 ## 1. Công nghệ sử dụng
 
-- **Frontend (`frontend/`):** Next.js 16 (App Router), React 19, Tailwind CSS v4, Lucide Icons, Zod, `next-themes`.
+- **Frontend (`frontend/`):** Next.js 16 (App Router), React 19, Tailwind CSS v4, Zustand, Axios, Lucide Icons, Zod, `next-themes`.
 - **Backend (`backend/`):** NestJS 12, TypeORM, PostgreSQL (`pg`), Redis (`ioredis`), Passport (`local`, `jwt`, `google-oauth20`), `class-validator`, Swagger (`/api/docs`), Vitest, Oxlint.
 - **Monitoring & Observability (`monitoring/`):** Prometheus, Grafana (auto-provisioned), Loki + Promtail, Alertmanager, Postgres/Redis Exporters *(chỉ bật ở `production`)*.
 - **Infra & Quality:** Docker Compose, GitHub Actions CI (`.github/workflows/ci.yml`), Husky `pre-push` (chặn push thẳng lên `main`).

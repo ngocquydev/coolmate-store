@@ -21,7 +21,9 @@ import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { JwtAuthGuard } from './guards/jwt.guard.js';
 import { LocalGuard } from './guards/local.guard.js';
+import { FacebookStrategy } from './strategies/facebook.strategy.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 
 const TEST_VALID_PW = ['MatKhau', '123!'].join('');
@@ -35,7 +37,10 @@ describe('AuthModule Full Test Suite', () => {
     createQueryBuilder: ReturnType<typeof vi.fn>;
   };
   let mockUsersService: { create: ReturnType<typeof vi.fn> };
-  let mockJwtService: { sign: ReturnType<typeof vi.fn> };
+  let mockJwtService: {
+    sign: ReturnType<typeof vi.fn>;
+    verify: ReturnType<typeof vi.fn>;
+  };
   let mockRefreshJwtService: {
     sign: ReturnType<typeof vi.fn>;
     verify: ReturnType<typeof vi.fn>;
@@ -43,6 +48,8 @@ describe('AuthModule Full Test Suite', () => {
   let mockRedisService: {
     get: ReturnType<typeof vi.fn>;
     set: ReturnType<typeof vi.fn>;
+    getJson: ReturnType<typeof vi.fn>;
+    setJson: ReturnType<typeof vi.fn>;
     del: ReturnType<typeof vi.fn>;
     incr: ReturnType<typeof vi.fn>;
     expire: ReturnType<typeof vi.fn>;
@@ -67,6 +74,7 @@ describe('AuthModule Full Test Suite', () => {
     };
     mockJwtService = {
       sign: vi.fn().mockReturnValue('mock-access-token'),
+      verify: vi.fn(),
     };
     mockRefreshJwtService = {
       sign: vi.fn().mockReturnValue('mock-refresh-token'),
@@ -75,6 +83,8 @@ describe('AuthModule Full Test Suite', () => {
     mockRedisService = {
       get: vi.fn(),
       set: vi.fn().mockResolvedValue('OK'),
+      getJson: vi.fn(),
+      setJson: vi.fn().mockResolvedValue('OK'),
       del: vi.fn().mockResolvedValue(2),
       incr: vi.fn().mockResolvedValue(1),
       expire: vi.fn().mockResolvedValue(1),
@@ -142,8 +152,8 @@ describe('AuthModule Full Test Suite', () => {
     });
   });
 
-  describe('2. Register & Login (AuthService)', () => {
-    it('register hashes password, creates user, and returns accessToken + refreshToken', async () => {
+  describe('2. Register & Login (AuthService + Redis Session)', () => {
+    it('register hashes password, creates user, and stores session + tokens in Redis', async () => {
       mockUsersService.create.mockResolvedValue(sampleUser);
 
       const tokens = await service.register({
@@ -159,14 +169,17 @@ describe('AuthModule Full Test Suite', () => {
           passwordHash: expect.stringContaining(':'),
         }),
       );
-      expect(tokens).toEqual({
+      expect(tokens).toMatchObject({
+        sub: 'user-uuid-1',
         accessToken: 'mock-access-token',
         refreshToken: 'mock-refresh-token',
       });
+      expect(tokens.sid).toHaveLength(64);
+      expect(mockRedisService.setJson).toHaveBeenCalledTimes(1);
       expect(mockRedisService.set).toHaveBeenCalledTimes(2);
     });
 
-    it('generateJwt returns tokens on valid credentials and null on wrong password', async () => {
+    it('generateJwt returns session + tokens on valid credentials and null on wrong password', async () => {
       const qb = {
         addSelect: vi.fn().mockReturnThis(),
         where: vi.fn().mockReturnThis(),
@@ -178,10 +191,12 @@ describe('AuthModule Full Test Suite', () => {
         username: 'taikhoan123',
         password: TEST_VALID_PW,
       });
-      expect(valid).toEqual({
+      expect(valid).toMatchObject({
+        sub: 'user-uuid-1',
         accessToken: 'mock-access-token',
         refreshToken: 'mock-refresh-token',
       });
+      expect(valid?.sid).toHaveLength(64);
 
       const invalid = await service.generateJwt({
         username: 'taikhoan123',
@@ -206,15 +221,15 @@ describe('AuthModule Full Test Suite', () => {
           authProvider: AuthProvider.GOOGLE,
         }),
       );
-      expect(tokens).toEqual({
+      expect(tokens).toMatchObject({
+        sub: 'user-uuid-1',
         accessToken: 'mock-access-token',
         refreshToken: 'mock-refresh-token',
       });
 
-      mockUserRepo.findOne.mockResolvedValueOnce({
-        ...sampleUser,
-        isActive: false,
-      });
+      mockUserRepo.findOne.mockResolvedValueOnce(
+        Object.assign({}, sampleUser, { isActive: false }),
+      );
       await expect(
         service.oauthLogin({
           email: 'google@coolmate.me',
@@ -223,10 +238,67 @@ describe('AuthModule Full Test Suite', () => {
         }),
       ).rejects.toThrow(UnauthorizedException);
     });
+
+    it('FacebookStrategy validates public_profile without email and rejects missing id', () => {
+      const strategy = new FacebookStrategy();
+      const doneOk = vi.fn();
+      strategy.validate(
+        'fb-access',
+        'fb-refresh',
+        {
+          id: '1000123456',
+          displayName: 'Facebook User',
+        } as any,
+        doneOk,
+      );
+      expect(doneOk).toHaveBeenCalledWith(null, {
+        username: 'fb_1000123456',
+        fullName: 'Facebook User',
+      });
+
+      const doneFail = vi.fn();
+      strategy.validate(
+        'fb-access',
+        'fb-refresh',
+        { id: '', displayName: 'Missing Id User' } as any,
+        doneFail,
+      );
+      expect(doneFail).toHaveBeenCalledWith(
+        expect.any(UnauthorizedException),
+        false,
+      );
+    });
+
+    it('oauthLogin supports Facebook login by fb_<id> username when email is absent', async () => {
+      const fbUser = Object.assign({}, sampleUser, {
+        id: 'user-fb-1',
+        username: 'fb_1000123456',
+        email: null,
+        fullName: 'Facebook User',
+        authProvider: AuthProvider.FACEBOOK,
+      });
+      mockUserRepo.findOne.mockResolvedValueOnce(null);
+      mockUsersService.create.mockResolvedValueOnce(fbUser);
+
+      const tokens = await service.oauthLogin({
+        username: 'fb_1000123456',
+        fullName: 'Facebook User',
+        authProvider: AuthProvider.FACEBOOK,
+      });
+
+      expect(mockUsersService.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          username: 'fb_1000123456',
+          fullName: 'Facebook User',
+          authProvider: AuthProvider.FACEBOOK,
+        }),
+      );
+      expect(tokens.sub).toBe('user-fb-1');
+    });
   });
 
-  describe('3. Access Token, Expiration & Logout (JwtStrategy)', () => {
-    it('allows valid accessToken when present in Redis', async () => {
+  describe('3. Access Token, Redis Session & Auto-Refresh', () => {
+    it('allows valid accessToken when present in Redis (Bearer flow)', async () => {
       mockRedisService.get.mockResolvedValue('mock-access-token');
       const strategy = new JwtStrategy(
         mockRedisService as unknown as RedisService,
@@ -239,6 +311,7 @@ describe('AuthModule Full Test Suite', () => {
       });
 
       expect(user).toEqual({
+        sub: 'user-uuid-1',
         userId: 'user-uuid-1',
         username: 'taikhoan123',
         role: UserRole.CUSTOMER,
@@ -259,6 +332,97 @@ describe('AuthModule Full Test Suite', () => {
         }),
       ).rejects.toThrow(UnauthorizedException);
     });
+
+    it('JwtAuthGuard authenticates via sid HttpOnly cookie from Redis session', async () => {
+      mockRedisService.getJson.mockResolvedValueOnce({
+        userId: 'user-uuid-1',
+        username: 'taikhoan123',
+        role: UserRole.CUSTOMER,
+        accessToken: 'valid-access-token',
+        refreshToken: 'valid-refresh-token',
+      });
+      mockJwtService.verify.mockReturnValueOnce({
+        sub: 'user-uuid-1',
+        username: 'taikhoan123',
+        role: UserRole.CUSTOMER,
+      });
+
+      const guard = new JwtAuthGuard(service);
+      const req: Record<string, any> = {
+        headers: { cookie: 'sid=session-id-abc' },
+      };
+      const ctx = {
+        switchToHttp: () => ({ getRequest: () => req }),
+      } as unknown as ExecutionContext;
+
+      await expect(guard.canActivate(ctx)).resolves.toBe(true);
+      expect(req.user).toEqual({
+        sub: 'user-uuid-1',
+        userId: 'user-uuid-1',
+        username: 'taikhoan123',
+        role: UserRole.CUSTOMER,
+        sid: 'session-id-abc',
+      });
+    });
+
+    it('resolveSessionBySid auto-refreshes expired accessToken inside Redis using refreshToken', async () => {
+      mockRedisService.getJson.mockResolvedValueOnce({
+        userId: 'user-uuid-1',
+        username: 'taikhoan123',
+        role: UserRole.CUSTOMER,
+        accessToken: 'expired-access-token',
+        refreshToken: 'valid-refresh-token',
+      });
+      mockJwtService.verify.mockImplementationOnce(() => {
+        throw new Error('jwt expired');
+      });
+      mockRefreshJwtService.verify.mockReturnValueOnce({
+        sub: 'user-uuid-1',
+        type: 'refresh',
+      });
+      mockUserRepo.findOne.mockResolvedValueOnce(sampleUser);
+
+      const resolved = await service.resolveSessionBySid('session-id-abc');
+      expect(resolved).toEqual({
+        sub: 'user-uuid-1',
+        userId: 'user-uuid-1',
+        username: 'taikhoan123',
+        role: UserRole.CUSTOMER,
+        sid: 'session-id-abc',
+      });
+      expect(mockRedisService.setJson).toHaveBeenCalledWith(
+        'auth:session:session-id-abc',
+        expect.objectContaining({
+          userId: 'user-uuid-1',
+          accessToken: 'mock-access-token',
+          refreshToken: 'mock-refresh-token',
+        }),
+        expect.any(Number),
+      );
+    });
+
+    it('logoutBySession deletes Redis session and blocks further sid access', async () => {
+      mockRedisService.getJson.mockResolvedValueOnce({
+        userId: 'user-uuid-1',
+        username: 'taikhoan123',
+        role: UserRole.CUSTOMER,
+        accessToken: 'mock-access-token',
+        refreshToken: 'mock-refresh-token',
+      });
+
+      const res = await service.logoutBySession('session-id-abc');
+      expect(res.message).toBe('Đăng xuất thành công');
+      expect(mockRedisService.del).toHaveBeenCalledWith(
+        'auth:session:session-id-abc',
+        'auth:access:user-uuid-1',
+        'auth:refresh:user-uuid-1',
+      );
+
+      mockRedisService.getJson.mockResolvedValueOnce(null);
+      await expect(
+        service.resolveSessionBySid('session-id-abc'),
+      ).rejects.toThrow(UnauthorizedException);
+    });
   });
 
   describe('4. Refresh Token & Logout (AuthService)', () => {
@@ -271,7 +435,8 @@ describe('AuthModule Full Test Suite', () => {
       mockUserRepo.findOne.mockResolvedValue(sampleUser);
 
       const result = await service.refreshTokens('valid-refresh-token');
-      expect(result).toEqual({
+      expect(result).toMatchObject({
+        sub: 'user-uuid-1',
         accessToken: 'mock-access-token',
         refreshToken: 'mock-refresh-token',
       });
@@ -301,7 +466,6 @@ describe('AuthModule Full Test Suite', () => {
         'auth:refresh:user-uuid-1',
       );
 
-      // Sau khi logout, Redis trả null -> dùng lại refreshToken bị chặn 401
       mockRedisService.get.mockResolvedValueOnce(null);
       await expect(
         service.refreshTokens('valid-refresh-token'),

@@ -2,24 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Check,
-  Coins,
-  Eye,
-  EyeOff,
-  Gift,
-  Percent,
-  QrCode,
-  ShieldCheck,
-  X,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Coins, Eye, EyeOff, Gift, Percent, X } from "lucide-react";
 import {
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
 } from "@/lib/validations/auth";
+import {
+  FACEBOOK_AUTH_URL,
+  GOOGLE_AUTH_URL,
+} from "@/api/services/auth.service";
 import { AUTH_MODAL_CONFIG } from "./constants/auth-modal";
+import { useAuthStore } from "@/stores/auth.store";
 
 type AuthMode = "login" | "register" | "forgot";
 
@@ -78,32 +72,20 @@ function CoolClubHeader() {
           {AUTH_MODAL_CONFIG.socialTitle}
         </p>
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
+          <a
+            href={GOOGLE_AUTH_URL}
             aria-label="Google"
             className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-sm font-bold text-red-500 transition-colors hover:bg-neutral-50"
           >
             G
-          </button>
-          <button
-            type="button"
+          </a>
+          <a
+            href={FACEBOOK_AUTH_URL}
             aria-label="Facebook"
             className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-base font-bold text-blue-600 transition-colors hover:bg-neutral-50"
           >
             f
-          </button>
-          <div className="group relative">
-            <button
-              type="button"
-              aria-label="QR Code"
-              className="flex size-10 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-800 transition-colors hover:bg-neutral-50"
-            >
-              <QrCode className="size-5" />
-            </button>
-            <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden w-56 -translate-x-1/2 rounded-lg bg-neutral-950 px-3 py-2 text-center text-[11px] leading-snug text-white shadow-lg group-hover:block">
-              {AUTH_MODAL_CONFIG.qrTooltip}
-            </div>
-          </div>
+          </a>
         </div>
       </div>
 
@@ -118,48 +100,6 @@ function CoolClubHeader() {
   );
 }
 
-function HumanVerifyBox({
-  verified,
-  onToggle,
-}: {
-  verified: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-between rounded border border-neutral-300 bg-neutral-50 px-3.5 py-2.5">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex cursor-pointer items-center gap-2.5 text-left"
-      >
-        <span
-          className={cn(
-            "flex size-6 items-center justify-center rounded border transition-colors",
-            verified
-              ? "border-emerald-600 bg-emerald-600 text-white"
-              : "border-neutral-400 bg-white"
-          )}
-        >
-          {verified && <Check className="size-4" strokeWidth={2.5} />}
-        </span>
-        <span className="text-xs font-medium text-neutral-800">
-          {verified
-            ? AUTH_MODAL_CONFIG.verifySuccess
-            : AUTH_MODAL_CONFIG.verifyLabel}
-        </span>
-      </button>
-
-      <div className="flex flex-col items-end text-[9px] text-neutral-500">
-        <div className="flex items-center gap-1 font-bold text-orange-500">
-          <ShieldCheck className="size-3.5" />
-          <span>CLOUDFLARE</span>
-        </div>
-        <span>Quyền riêng tư • Giúp đỡ</span>
-      </div>
-    </div>
-  );
-}
-
 export function AuthModal({
   open,
   onClose,
@@ -168,23 +108,73 @@ export function AuthModal({
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  const [verified, setVerified] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const { loginLocal, registerLocal, isLoading } = useAuthStore();
+  const handleAgreedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setAgreed(e.target.checked);
+    setErrors((prev) => {
+      if (!prev.agreed) return prev;
+      const next = { ...prev };
+      delete next.agreed;
+      return next;
+    });
+  };
+
+  const validateSingleField = (name: string, value: string) => {
+    const schemaMap = {
+      login: loginSchema.shape,
+      register: registerSchema.shape,
+      forgot: forgotPasswordSchema.shape,
+    } as const;
+    const fieldSchema = (
+      schemaMap[mode] as Record<
+        string,
+        {
+          safeParse: (v: unknown) => {
+            success: boolean;
+            error?: { issues: { message: string }[] };
+          };
+        }
+      >
+    )[name];
+    if (!fieldSchema) return;
+
+    const result = fieldSchema.safeParse(value);
+    setErrors((prev) => {
+      if (result.success) {
+        if (!prev[name]) return prev;
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      }
+      const message = result.error?.issues[0]?.message;
+      if (!message || prev[name] === message) return prev;
+      return { ...prev, [name]: message };
+    });
+  };
+
+  const handleFieldEvent = (
+    e: React.FormEvent<HTMLFormElement> | React.FocusEvent<HTMLFormElement>
+  ) => {
+    const target = e.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (!target.name || target.type === "checkbox") return;
+    validateSingleField(target.name, target.value);
+  };
 
   if (!open) return null;
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setShowPassword(false);
-    setVerified(false);
     setErrors({});
   };
 
-  const handleLoginSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleLoginSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const result = loginSchema.safeParse({
-      identifier: String(formData.get("identifier") ?? ""),
+      username: String(formData.get("username") ?? ""),
       password: String(formData.get("password") ?? ""),
     });
     if (!result.success) {
@@ -196,20 +186,31 @@ export function AuthModal({
       setErrors(nextErrors);
       return;
     }
+
     setErrors({});
-    onClose();
+    try {
+      await loginLocal(result.data);
+      onClose();
+    } catch (error: unknown) {
+      const apiMessage = (
+        error as { response?: { data?: { message?: string | string[] } } }
+      )?.response?.data?.message;
+      const message = Array.isArray(apiMessage)
+        ? apiMessage[0]
+        : apiMessage || "Đăng nhập thất bại, vui lòng thử lại";
+      setErrors({ form: message });
+    }
   };
 
-  const handleRegisterSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleRegisterSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const result = registerSchema.safeParse({
       fullName: String(formData.get("fullName") ?? ""),
       phone: String(formData.get("phone") ?? ""),
-      email: String(formData.get("email") ?? ""),
+      username: String(formData.get("username") ?? ""),
       password: String(formData.get("password") ?? ""),
       agreed,
-      verified,
     });
     if (!result.success) {
       const nextErrors: Record<string, string> = {};
@@ -220,16 +221,32 @@ export function AuthModal({
       setErrors(nextErrors);
       return;
     }
+
     setErrors({});
-    onClose();
+    try {
+      await registerLocal({
+        fullName: result.data.fullName,
+        phone: result.data.phone,
+        username: result.data.username,
+        password: result.data.password,
+      });
+      onClose();
+    } catch (error: unknown) {
+      const apiMessage = (
+        error as { response?: { data?: { message?: string | string[] } } }
+      )?.response?.data?.message;
+      const message = Array.isArray(apiMessage)
+        ? apiMessage[0]
+        : apiMessage || "Đăng ký thất bại, vui lòng thử lại";
+      setErrors({ form: message });
+    }
   };
 
   const handleForgotSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const result = forgotPasswordSchema.safeParse({
-      identifier: String(formData.get("identifier") ?? ""),
-      verified,
+      username: String(formData.get("username") ?? ""),
     });
     if (!result.success) {
       const nextErrors: Record<string, string> = {};
@@ -267,17 +284,23 @@ export function AuthModal({
         {mode === "login" && (
           <div className="space-y-4">
             <CoolClubHeader />
-            <form onSubmit={handleLoginSubmit} noValidate className="space-y-3">
+            <form
+              onSubmit={handleLoginSubmit}
+              onChange={handleFieldEvent}
+              onBlur={handleFieldEvent}
+              noValidate
+              className="space-y-3"
+            >
               <div>
                 <input
                   type="text"
-                  name="identifier"
-                  placeholder={AUTH_MODAL_CONFIG.login.emailPlaceholder}
+                  name="username"
+                  placeholder={AUTH_MODAL_CONFIG.login.usernamePlaceholder}
                   className="h-11 w-full rounded-full border border-neutral-300 px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none"
                 />
-                {errors.identifier && (
+                {errors.username && (
                   <p className="mt-1 pl-3 text-xs text-red-600">
-                    {errors.identifier}
+                    {errors.username}
                   </p>
                 )}
               </div>
@@ -309,11 +332,20 @@ export function AuthModal({
                 )}
               </div>
 
+              {errors.form && (
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-600">
+                  {errors.form}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="h-11 w-full cursor-pointer rounded-full bg-neutral-950 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+                disabled={isLoading}
+                className="h-11 w-full cursor-pointer rounded-full bg-neutral-950 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {AUTH_MODAL_CONFIG.login.submitLabel}
+                {isLoading
+                  ? "Đang xử lý..."
+                  : AUTH_MODAL_CONFIG.login.submitLabel}
               </button>
             </form>
 
@@ -341,6 +373,8 @@ export function AuthModal({
             <CoolClubHeader />
             <form
               onSubmit={handleRegisterSubmit}
+              onChange={handleFieldEvent}
+              onBlur={handleFieldEvent}
               noValidate
               className="space-y-3"
             >
@@ -375,14 +409,14 @@ export function AuthModal({
 
               <div>
                 <input
-                  type="email"
-                  name="email"
-                  placeholder={AUTH_MODAL_CONFIG.register.emailPlaceholder}
+                  type="text"
+                  name="username"
+                  placeholder="Tên đăng nhập"
                   className="h-11 w-full rounded-full border border-neutral-300 px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none"
                 />
-                {errors.email && (
+                {errors.username && (
                   <p className="mt-1 pl-3 text-xs text-red-600">
-                    {errors.email}
+                    {errors.username}
                   </p>
                 )}
               </div>
@@ -420,7 +454,7 @@ export function AuthModal({
                   <input
                     type="checkbox"
                     checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
+                    onChange={handleAgreedChange}
                     className="size-4 rounded border-neutral-300 accent-blue-700"
                   />
                   <span>
@@ -441,23 +475,20 @@ export function AuthModal({
                 )}
               </div>
 
-              <div>
-                <HumanVerifyBox
-                  verified={verified}
-                  onToggle={() => setVerified((prev) => !prev)}
-                />
-                {errors.verified && (
-                  <p className="mt-1 pl-1 text-xs text-red-600">
-                    {errors.verified}
-                  </p>
-                )}
-              </div>
+              {errors.form && (
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-600">
+                  {errors.form}
+                </p>
+              )}
 
               <button
                 type="submit"
-                className="h-11 w-full cursor-pointer rounded-full bg-neutral-950 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-neutral-800"
+                disabled={isLoading}
+                className="h-11 w-full cursor-pointer rounded-full bg-neutral-950 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {AUTH_MODAL_CONFIG.register.submitLabel}
+                {isLoading
+                  ? "Đang xử lý..."
+                  : AUTH_MODAL_CONFIG.register.submitLabel}
               </button>
             </form>
 
@@ -481,6 +512,8 @@ export function AuthModal({
 
             <form
               onSubmit={handleForgotSubmit}
+              onChange={handleFieldEvent}
+              onBlur={handleFieldEvent}
               noValidate
               className="space-y-4"
             >
@@ -494,18 +527,6 @@ export function AuthModal({
                 {errors.identifier && (
                   <p className="mt-1 pl-3 text-xs text-red-600">
                     {errors.identifier}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <HumanVerifyBox
-                  verified={verified}
-                  onToggle={() => setVerified((prev) => !prev)}
-                />
-                {errors.verified && (
-                  <p className="mt-1 pl-1 text-xs text-red-600">
-                    {errors.verified}
                   </p>
                 )}
               </div>

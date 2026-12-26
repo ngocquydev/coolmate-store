@@ -1,5 +1,21 @@
 import { z } from "zod";
 
+const usernameSchema = z
+  .string()
+  .trim()
+  .min(3, "Tên đăng nhập phải có ít nhất 3 ký tự")
+  .max(50, "Tên đăng nhập tối đa 50 ký tự")
+  .regex(/^[a-zA-Z0-9_.-]{3,50}$/, "Tên đăng nhập chỉ gồm chữ, số, _, ., -");
+
+const passwordSchema = z
+  .string()
+  .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
+  .max(100)
+  .regex(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,100}$/,
+    "Mật khẩu phải gồm chữ hoa, chữ thường, số và ký tự đặc biệt"
+  );
+
 const emailOrPhoneSchema = z
   .string()
   .trim()
@@ -11,8 +27,8 @@ const emailOrPhoneSchema = z
   );
 
 export const loginSchema = z.object({
-  identifier: emailOrPhoneSchema,
-  password: z.string().min(8, "Mật khẩu phải có ít nhất 8 ký tự"),
+  username: usernameSchema,
+  password: passwordSchema,
 });
 
 export const registerSchema = z.object({
@@ -20,20 +36,14 @@ export const registerSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^(0|\+84)\d{9,10}$/, "Số điện thoại không hợp lệ"),
-  email: z.string().trim().email("Email không hợp lệ"),
-  password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
+    .regex(/^(0|\+84)[35789]\d{8}$/, "Số điện thoại không hợp lệ"),
+  username: usernameSchema,
+  password: passwordSchema,
   agreed: z.literal(true, {
     error: "Vui lòng đồng ý với chính sách bảo mật",
-  }),
-  verified: z.literal(true, {
-    error: "Vui lòng xác minh bạn là con người",
   }),
 });
 
 export const forgotPasswordSchema = z.object({
   identifier: emailOrPhoneSchema,
-  verified: z.literal(true, {
-    error: "Vui lòng xác minh bạn là con người",
-  }),
 });
