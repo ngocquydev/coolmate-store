@@ -1,49 +1,69 @@
 import { z } from "zod";
+import {
+  VALIDATION_MESSAGES,
+  VALIDATION_RULES,
+} from "@/lib/constants/validation";
 
-const usernameSchema = z
+export const usernameFieldSchema = z
   .string()
   .trim()
-  .min(3, "Tên đăng nhập phải có ít nhất 3 ký tự")
-  .max(50, "Tên đăng nhập tối đa 50 ký tự")
-  .regex(/^[a-zA-Z0-9_.-]{3,50}$/, "Tên đăng nhập chỉ gồm chữ, số, _, ., -");
-
-const passwordSchema = z
-  .string()
-  .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
-  .max(100)
+  .min(VALIDATION_RULES.username.minLength, VALIDATION_MESSAGES.username.min)
+  .max(VALIDATION_RULES.username.maxLength, VALIDATION_MESSAGES.username.max)
   .regex(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,100}$/,
-    "Mật khẩu phải gồm chữ hoa, chữ thường, số và ký tự đặc biệt"
+    VALIDATION_RULES.username.pattern,
+    VALIDATION_MESSAGES.username.pattern
   );
 
-const emailOrPhoneSchema = z
+export const passwordFieldSchema = z
+  .string()
+  .min(VALIDATION_RULES.password.minLength, VALIDATION_MESSAGES.password.min)
+  .max(VALIDATION_RULES.password.maxLength)
+  .regex(
+    VALIDATION_RULES.password.pattern,
+    VALIDATION_MESSAGES.password.pattern
+  );
+
+export const fullNameFieldSchema = z
   .string()
   .trim()
-  .min(1, "Vui lòng nhập Email hoặc Số điện thoại")
+  .min(VALIDATION_RULES.fullName.minLength, VALIDATION_MESSAGES.fullName.min)
+  .max(VALIDATION_RULES.fullName.maxLength, VALIDATION_MESSAGES.fullName.max);
+
+export const requiredPhoneFieldSchema = z
+  .string()
+  .trim()
+  .regex(VALIDATION_RULES.phone.pattern, VALIDATION_MESSAGES.phone.invalid);
+
+const emailOrPhoneFieldSchema = z
+  .string()
+  .trim()
+  .min(1, VALIDATION_MESSAGES.emailOrPhone.required)
   .refine(
     (val) =>
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val) || /^(0|\+84)\d{9,10}$/.test(val),
-    "Email hoặc Số điện thoại không hợp lệ"
+      VALIDATION_RULES.email.pattern.test(val) ||
+      VALIDATION_RULES.phone.loosePattern.test(val),
+    VALIDATION_MESSAGES.emailOrPhone.invalid
   );
 
 export const loginSchema = z.object({
-  username: usernameSchema,
-  password: passwordSchema,
+  username: usernameFieldSchema,
+  password: passwordFieldSchema,
 });
 
 export const registerSchema = z.object({
-  fullName: z.string().trim().min(2, "Họ và tên phải có ít nhất 2 ký tự"),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^(0|\+84)[35789]\d{8}$/, "Số điện thoại không hợp lệ"),
-  username: usernameSchema,
-  password: passwordSchema,
-  agreed: z.literal(true, {
-    error: "Vui lòng đồng ý với chính sách bảo mật",
+  fullName: fullNameFieldSchema,
+  phone: requiredPhoneFieldSchema,
+  username: usernameFieldSchema,
+  password: passwordFieldSchema,
+  agreed: z.boolean().refine((val) => val === true, {
+    message: VALIDATION_MESSAGES.agreed.required,
   }),
 });
 
 export const forgotPasswordSchema = z.object({
-  identifier: emailOrPhoneSchema,
+  identifier: emailOrPhoneFieldSchema,
 });
+
+export type LoginFormValues = z.infer<typeof loginSchema>;
+export type RegisterFormValues = z.infer<typeof registerSchema>;
+export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;

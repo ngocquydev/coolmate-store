@@ -3,28 +3,30 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { formatCurrency } from "@/utils/format-currency";
 import {
   CART_CONFIG,
   INITIAL_CART_ITEMS,
   type CartItem,
 } from "./constants/cart";
 
-function formatCurrency(value: number) {
-  return `${value.toLocaleString("vi-VN")}đ`;
-}
-
 export function CartPage() {
   const [items, setItems] = useState<CartItem[]>(INITIAL_CART_ITEMS);
   const [selectedIds, setSelectedIds] = useState<string[]>(
     INITIAL_CART_ITEMS.map((item) => item.id)
   );
-  const [voucherInput, setVoucherInput] = useState("");
   const [appliedDiscount, setAppliedDiscount] = useState(0);
   const [voucherMessage, setVoucherMessage] = useState<{
     text: string;
     type: "success" | "error";
   } | null>(null);
+
+  const { register: registerVoucher, handleSubmit: handleVoucherSubmit } =
+    useForm<{ voucherCode: string }>({
+      defaultValues: { voucherCode: "" },
+    });
 
   const allSelected = items.length > 0 && selectedIds.length === items.length;
 
@@ -58,9 +60,8 @@ export function CartPage() {
     setSelectedIds([]);
   };
 
-  const handleApplyVoucher = (e: React.FormEvent) => {
-    e.preventDefault();
-    const code = voucherInput.trim().toUpperCase();
+  const handleApplyVoucher = ({ voucherCode }: { voucherCode: string }) => {
+    const code = voucherCode.trim().toUpperCase();
     if (code === CART_CONFIG.voucherCode) {
       setAppliedDiscount(CART_CONFIG.voucherDiscount);
       setVoucherMessage({ text: CART_CONFIG.voucherSuccess, type: "success" });
@@ -83,7 +84,7 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <section className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center justify-center px-4 py-20 text-center">
+      <section className="mx-auto flex w-full max-w-360 flex-1 flex-col items-center justify-center px-4 py-20 text-center">
         <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
           <ShoppingBag className="size-7" />
         </div>
@@ -105,7 +106,7 @@ export function CartPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+    <section className="mx-auto w-full max-w-360 px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
       <h1 className="mb-6 text-2xl font-bold text-neutral-900 sm:text-3xl">
         {CART_CONFIG.title} ({items.length})
       </h1>
@@ -157,7 +158,7 @@ export function CartPage() {
 
                   <Link
                     href={item.href}
-                    className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100 sm:w-24"
+                    className="relative aspect-3/4 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100 sm:w-24"
                   >
                     <Image
                       src={item.image}
@@ -196,7 +197,7 @@ export function CartPage() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, -1)}
-                          aria-label="Giảm số lượng"
+                          aria-label={CART_CONFIG.decreaseQuantityAriaLabel}
                           className="flex size-8 cursor-pointer items-center justify-center rounded-l-full text-neutral-700 hover:bg-neutral-100"
                         >
                           <Minus className="size-3.5" />
@@ -207,7 +208,7 @@ export function CartPage() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, 1)}
-                          aria-label="Tăng số lượng"
+                          aria-label={CART_CONFIG.increaseQuantityAriaLabel}
                           className="flex size-8 cursor-pointer items-center justify-center rounded-r-full text-neutral-700 hover:bg-neutral-100"
                         >
                           <Plus className="size-3.5" />
@@ -217,7 +218,7 @@ export function CartPage() {
                       <button
                         type="button"
                         onClick={() => removeItem(item.id)}
-                        aria-label={`Xóa ${item.name}`}
+                        aria-label={`${CART_CONFIG.removeItemAriaPrefix} ${item.name}`}
                         className="cursor-pointer rounded-full p-2 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-red-600"
                       >
                         <Trash2 className="size-4" />
@@ -231,17 +232,20 @@ export function CartPage() {
         </div>
 
         {/* Right: Order Summary */}
-        <aside className="w-full shrink-0 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:p-6 lg:sticky lg:top-24 lg:w-[380px]">
+        <aside className="w-full shrink-0 rounded-2xl border border-neutral-200 bg-neutral-50 p-5 sm:p-6 lg:sticky lg:top-24 lg:w-95">
           <h2 className="text-lg font-bold text-neutral-900">
             {CART_CONFIG.summaryTitle}
           </h2>
 
-          <form onSubmit={handleApplyVoucher} className="mt-4 flex gap-2">
+          <form
+            onSubmit={handleVoucherSubmit(handleApplyVoucher)}
+            noValidate
+            className="mt-4 flex gap-2"
+          >
             <input
               type="text"
-              value={voucherInput}
-              onChange={(e) => setVoucherInput(e.target.value)}
               placeholder={CART_CONFIG.voucherPlaceholder}
+              {...registerVoucher("voucherCode")}
               className="h-10 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none"
             />
             <button

@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 import { useAuthStore } from "@/stores/auth.store";
+import { AccountDrawer } from "@/components/modals/account-drawer";
 import { AuthModal } from "@/components/modals/auth-modal";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ import {
 
 export function Header() {
   const [authOpen, setAuthOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const { isAuthenticated, user } = useAuthStore();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const megaMenu = activeMenu ? HEADER_MEGA_MENUS[activeMenu] : undefined;
@@ -74,11 +76,11 @@ export function Header() {
               className="flex items-center gap-1.5 transition-opacity hover:opacity-80"
               aria-label={HEADER_LANGUAGE.ariaLabel}
             >
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[9px] text-yellow-300">
+              <span className="inline-flex size-4 items-center justify-center rounded-full bg-red-600 text-[9px] text-yellow-300">
                 ★
               </span>
               <span>{HEADER_LANGUAGE.label}</span>
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="size-3.5" />
             </button>
           </div>
         </div>
@@ -164,7 +166,7 @@ export function Header() {
                 aria-label={HEADER_SEARCH.ariaLabel}
                 className="absolute right-3 text-zinc-500 transition-colors hover:text-zinc-900"
               >
-                <Search className="h-4 w-4" />
+                <Search className="size-4" />
               </button>
             </form>
 
@@ -173,22 +175,22 @@ export function Header() {
               aria-label={HEADER_SEARCH.ariaLabel}
               className="rounded-full p-2 text-zinc-800 transition-colors hover:bg-zinc-100 sm:hidden"
             >
-              <Search className="h-5 w-5" />
+              <Search className="size-5" />
             </button>
 
             <ThemeToggle />
 
-            {isAuthenticated ? (
-              <Link
-                href="/profile"
-                aria-label="Trang cá nhân"
-                className="flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-semibold text-zinc-900 transition-colors hover:bg-zinc-200"
+            {isAuthenticated && user ? (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label={`${HEADER_ACTIONS.account.authenticatedAriaPrefix} ${user.fullName || user.username || HEADER_ACTIONS.account.authenticatedFallbackName}`}
+                aria-haspopup="dialog"
+                aria-expanded={drawerOpen}
+                className="flex size-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#2f5acf] bg-[#eef2ff] text-[#2f5acf] transition-colors hover:bg-[#dfe7ff]"
               >
-                <User className="h-4 w-4 fill-current" />
-                <span className="max-w-[90px] truncate max-sm:hidden">
-                  {user?.fullName || user?.username || "Tài khoản"}
-                </span>
-              </Link>
+                <User className="size-4.5 stroke-[2.25]" />
+              </button>
             ) : (
               <button
                 type="button"
@@ -196,7 +198,7 @@ export function Header() {
                 aria-label={HEADER_ACTIONS.account.ariaLabel}
                 className="cursor-pointer rounded-full p-2 text-zinc-900 transition-colors hover:bg-zinc-100"
               >
-                <User className="h-5 w-5 fill-current" />
+                <User className="size-5 fill-current" />
               </button>
             )}
 
@@ -205,7 +207,7 @@ export function Header() {
               aria-label={HEADER_ACTIONS.cart.ariaLabel}
               className="rounded-full p-2 text-zinc-900 transition-colors hover:bg-zinc-100"
             >
-              <ShoppingBag className="h-5 w-5 fill-current" />
+              <ShoppingBag className="size-5 fill-current" />
             </Link>
           </div>
         </div>
@@ -319,7 +321,7 @@ export function Header() {
                     key={promo.href}
                     href={promo.href}
                     onClick={() => setActiveMenu(null)}
-                    className="group relative aspect-[16/10] overflow-hidden rounded-lg bg-zinc-100"
+                    className="group relative aspect-16/10 overflow-hidden rounded-lg bg-zinc-100"
                   >
                     <Image
                       src={promo.image}
@@ -328,8 +330,8 @@ export function Header() {
                       sizes="240px"
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                    <span className="absolute inset-x-3 bottom-2.5 text-xs leading-tight font-bold text-white">
+                    <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
+                    <span className="absolute inset-x-3 bottom-2.5 text-xs/tight font-bold text-white">
                       {promo.title}
                     </span>
                   </Link>
@@ -352,6 +354,7 @@ export function Header() {
       </div>
 
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <AccountDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
     </header>
   );
 }

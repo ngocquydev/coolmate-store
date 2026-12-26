@@ -1,4 +1,4 @@
-﻿export const HEADER_TOP_LEFT_LINKS = [
+export const HEADER_TOP_LEFT_LINKS = [
   { label: "VỀ COOLMATE", href: "/about" },
   { label: "CXP", href: "/cxp" },
   { label: "CARE & SHARE", href: "/care-and-share" },
@@ -45,6 +45,8 @@ export const HEADER_ACTIONS = {
   account: {
     href: "/account",
     ariaLabel: "Tài khoản",
+    authenticatedAriaPrefix: "Tài khoản",
+    authenticatedFallbackName: "CoolClub",
   },
   cart: {
     href: "/cart",

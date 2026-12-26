@@ -35,6 +35,9 @@ export const CART_CONFIG = {
   voucherDiscount: 40000,
   voucherSuccess: "Đã áp dụng mã giảm giá 40.000đ",
   voucherInvalid: "Mã giảm giá không hợp lệ",
+  decreaseQuantityAriaLabel: "Giảm số lượng",
+  increaseQuantityAriaLabel: "Tăng số lượng",
+  removeItemAriaPrefix: "Xóa",
 } as const;
 
 export const INITIAL_CART_ITEMS: CartItem[] = [
