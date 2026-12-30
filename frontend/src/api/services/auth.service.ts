@@ -52,9 +52,30 @@ export const logout = async (): Promise<{ message: string }> => {
   return res.data;
 };
 
+export interface ChangePasswordPayload {
+  otp: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export interface ChangePasswordResponse {
+  message: string;
+  expiresInSeconds?: number;
+}
+
 export const updateProfile = async (
   payload: UpdateProfilePayload
 ): Promise<AuthSessionResponse> => {
   const res = await api.put<AuthSessionResponse>("/auth/update", payload);
+  return res.data;
+};
+
+export const changePassword = async (
+  payload: ChangePasswordPayload
+): Promise<ChangePasswordResponse> => {
+  const res = await api.put<ChangePasswordResponse>(
+    "/auth/change-password",
+    payload
+  );
   return res.data;
 };

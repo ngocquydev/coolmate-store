@@ -9,6 +9,13 @@ export const GENDER_VALUES = ["male", "female", "other"] as const;
 
 export const updateAccountSchema = z.object({
   fullName: fullNameFieldSchema,
+  email: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === "" || VALIDATION_RULES.email.pattern.test(val),
+      VALIDATION_MESSAGES.email.invalid
+    ),
   phone: z
     .string()
     .trim()
@@ -100,6 +107,7 @@ export const changePasswordSchema = z
   .object({
     newPassword: z
       .string()
+      .min(1, VALIDATION_MESSAGES.password.required)
       .min(
         VALIDATION_RULES.password.minLength,
         VALIDATION_MESSAGES.password.min
@@ -109,7 +117,7 @@ export const changePasswordSchema = z
         VALIDATION_RULES.password.pattern,
         VALIDATION_MESSAGES.password.pattern
       ),
-    confirmPassword: z.string(),
+    confirmPassword: z.string().min(1, VALIDATION_MESSAGES.password.required),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
     path: ["confirmPassword"],

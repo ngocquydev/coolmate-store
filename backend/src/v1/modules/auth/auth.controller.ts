@@ -231,6 +231,44 @@ export class AuthController {
       user,
     };
   }
+  @Post('send-change-password-otp')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: 'Gửi mã OTP 6 số (hết hạn sau 60s) qua email để đổi mật khẩu',
+  })
+  @ApiResponse({ status: 200, description: 'Đã gửi mã OTP qua email' })
+  @ApiResponse({
+    status: 400,
+    description: 'Tài khoản chưa có email hoặc gửi email thất bại',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Chưa đăng nhập hoặc phiên hết hạn',
+  })
+  async sendChangePasswordOtp(
+    @Req() req: Request,
+    @Body() body?: { email?: string },
+  ) {
+    const authUser = req.user as { userId?: string; sub?: string };
+    const userId = authUser.userId ?? authUser.sub ?? '';
+    const { email, fullName, otp, ttlSeconds } =
+      await this.authService.issueChangePasswordOtp(userId, body?.email);
+
+    await this.emailService.sendChangePasswordOtp(
+      email,
+      otp,
+      fullName,
+      ttlSeconds,
+    );
+
+    return {
+      message: 'Đã gửi mã OTP qua email',
+      expiresInSeconds: ttlSeconds,
+    };
+  }
+
   @Put('change-password')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()

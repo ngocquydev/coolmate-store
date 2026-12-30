@@ -171,6 +171,10 @@ export function ProfilePage() {
       value: user.fullName || common.emptyText,
     },
     {
+      label: infoTab.fields.email,
+      value: user.email || common.emptyText,
+    },
+    {
       label: infoTab.fields.phone,
       value: user.phone || common.emptyText,
     },
@@ -314,13 +318,6 @@ export function ProfilePage() {
                         </dd>
                       </div>
                     )}
-
-                    <div className="grid grid-cols-1 gap-1 sm:grid-cols-[210px_1fr] sm:items-center">
-                      <dt className="text-zinc-500">{infoTab.fields.email}</dt>
-                      <dd className="font-medium text-zinc-950">
-                        {user.email || common.emptyText}
-                      </dd>
-                    </div>
 
                     <div className="grid grid-cols-1 gap-1 sm:grid-cols-[210px_1fr] sm:items-center">
                       <dt className="text-zinc-500">

@@ -134,6 +134,8 @@ export const PROFILE_PAGE_CONFIG = {
       title: "Cập nhật thông tin tài khoản",
       fields: {
         fullNameLabel: "Họ và tên",
+        emailLabel: "Email",
+        emailPlaceholder: "Nhập địa chỉ email",
         phoneLabel: "Số điện thoại",
         phonePlaceholder: "Nhập số điện thoại",
         genderLabel: "Giới tính",
@@ -159,6 +161,8 @@ export const PROFILE_PAGE_CONFIG = {
       steps: {
         requestDesc:
           "Nhập email để nhận mã xác nhận 6 số trước khi đổi mật khẩu.",
+        emailNotUpdatedNotice:
+          "Bạn chưa cập nhật email. Vui lòng nhập email để nhận mã xác nhận OTP.",
         verifyDescPrefix: "Đã gửi mã 6 số tới",
         countdownPrefix: "Mã hết hạn sau",
         expiredText: "Mã xác nhận đã hết hạn. Vui lòng gửi lại mã mới.",

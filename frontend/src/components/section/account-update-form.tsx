@@ -36,6 +36,7 @@ export function AccountUpdateForm({
     mode: "all",
     values: {
       fullName: user.fullName ?? "",
+      email: user.email ?? "",
       phone: user.phone ?? "",
       gender: user.gender ?? "",
       birthday: user.birthday ?? "",
@@ -47,6 +48,7 @@ export function AccountUpdateForm({
   const onSubmit = (data: UpdateAccountFormValues) => {
     onSave({
       fullName: data.fullName,
+      email: data.email || null,
       phone: data.phone || null,
       gender: data.gender ? data.gender : null,
       birthday: data.birthday || null,
@@ -69,6 +71,23 @@ export function AccountUpdateForm({
         {errors.fullName && (
           <p className="mt-1 pl-3 text-xs text-red-600">
             {errors.fullName.message}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
+          {fields.emailLabel}
+        </label>
+        <input
+          type="email"
+          placeholder={fields.emailPlaceholder}
+          {...register("email")}
+          className="h-11 w-full rounded-full border border-zinc-300 px-4 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
+        />
+        {errors.email && (
+          <p className="mt-1 pl-3 text-xs text-red-600">
+            {errors.email.message}
           </p>
         )}
       </div>
