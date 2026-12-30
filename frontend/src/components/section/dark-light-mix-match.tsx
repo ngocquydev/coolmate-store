@@ -6,7 +6,7 @@ import { MIX_MATCH_CONFIG, MIX_MATCH_ITEMS } from "./constants/dark-light";
 export function DarkLightMixMatch() {
   return (
     <section className="bg-dark-section w-full py-10 text-white lg:py-14">
-      <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 sm:px-6 lg:space-y-8 lg:px-10">
+      <div className="mx-auto w-full max-w-360 space-y-6 px-4 sm:px-6 lg:space-y-8 lg:px-10">
         <div className="space-y-1.5">
           <p className="text-doom-lime text-xs font-bold tracking-wider uppercase">
             {MIX_MATCH_CONFIG.eyebrow}
@@ -21,7 +21,7 @@ export function DarkLightMixMatch() {
             <Link
               key={item.id}
               href={item.href}
-              className="group relative block aspect-[3/4] overflow-hidden rounded-xl bg-neutral-900"
+              className="group relative block aspect-3/4 overflow-hidden rounded-xl bg-neutral-900"
             >
               <Image
                 src={item.image}
@@ -30,7 +30,7 @@ export function DarkLightMixMatch() {
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-black/20" />
 
               <span className="text-doom-lime absolute top-3 left-3 rounded-full bg-neutral-950/85 px-3 py-1 text-[11px] font-bold tracking-wide uppercase backdrop-blur-sm">
                 {item.label}

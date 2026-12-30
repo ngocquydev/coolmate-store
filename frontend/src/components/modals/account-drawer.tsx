@@ -17,12 +17,12 @@ import {
 } from "lucide-react";
 import { APP_ROUTES } from "@/lib/constants/routes";
 import { useAuthStore } from "@/stores/auth.store";
+import { formatCoolCashAmount } from "@/utils/format-membership";
 import {
   ACCOUNT_DRAWER_CONFIG,
   COOLCLUB_TIERS,
   TIER_MILESTONES,
   calculateTierProgress,
-  formatCoolCashAmount,
   getMembershipReviewNote,
   type AccountDrawerIconId,
 } from "./constants/account-drawer";

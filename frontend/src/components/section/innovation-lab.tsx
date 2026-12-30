@@ -22,7 +22,7 @@ export function InnovationLab() {
         }}
       />
 
-      <div className="relative mx-auto flex w-full max-w-[1440px] flex-col justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-10">
+      <div className="relative mx-auto flex w-full max-w-360 flex-col justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-10">
         {/* Left info */}
         <div className="max-w-md space-y-4">
           <h2 className="text-3xl leading-tight font-bold tracking-tight uppercase sm:text-4xl">
@@ -47,12 +47,12 @@ export function InnovationLab() {
         </div>
 
         {/* Right Bento Grid */}
-        <div className="grid w-full grid-cols-2 gap-2 lg:max-w-[680px] lg:grid-cols-5">
+        <div className="grid w-full grid-cols-2 gap-2 lg:max-w-170 lg:grid-cols-5">
           {/* Featured tall card */}
           {featured && (
             <Link
               href={featured.href}
-              className="group relative col-span-2 row-span-2 aspect-[4/3] overflow-hidden rounded-lg bg-neutral-900 lg:aspect-auto lg:min-h-[340px]"
+              className="group relative col-span-2 row-span-2 aspect-4/3 overflow-hidden rounded-lg bg-neutral-900 lg:aspect-auto lg:min-h-85"
             >
               <Image
                 src={featured.image}
@@ -61,7 +61,7 @@ export function InnovationLab() {
                 sizes="(max-width: 1024px) 100vw, 280px"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/25 to-transparent" />
               <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-neutral-900">
                 {featured.badge}
               </span>
@@ -84,7 +84,7 @@ export function InnovationLab() {
             <Link
               key={item.id}
               href={item.href}
-              className="group relative aspect-[3/4] overflow-hidden rounded-lg bg-neutral-900"
+              className="group relative aspect-3/4 overflow-hidden rounded-lg bg-neutral-900"
             >
               <Image
                 src={item.image}
@@ -93,7 +93,7 @@ export function InnovationLab() {
                 sizes="(max-width: 1024px) 50vw, 150px"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
               <span className="absolute top-2.5 left-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-neutral-900">
                 {item.badge}
               </span>

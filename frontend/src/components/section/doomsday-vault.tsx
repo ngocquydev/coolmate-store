@@ -5,11 +5,11 @@ import { DOOMSDAY_VAULT_CONFIG } from "./constants/dark-light";
 export function DoomsdayVault() {
   return (
     <section className="w-full bg-black py-10 lg:py-14">
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-10">
         <div className="bg-doom-lime text-doom-lime-text relative flex flex-col overflow-hidden rounded-2xl lg:flex-row lg:items-center">
           {/* Left content */}
           <div className="flex flex-1 flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:gap-10 lg:p-10">
-            <div className="relative aspect-square w-full max-w-[280px] shrink-0 overflow-hidden rounded-xl bg-neutral-900 shadow-lg">
+            <div className="relative aspect-square w-full max-w-70 shrink-0 overflow-hidden rounded-xl bg-neutral-900 shadow-lg">
               <Image
                 src={DOOMSDAY_VAULT_CONFIG.image}
                 alt={DOOMSDAY_VAULT_CONFIG.imageAlt}
