@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { extractApiErrorMessage } from "@/api/axios";
 import { PROFILE_PAGE_CONFIG } from "@/components/pages/constants/profile";
 import {
   VALIDATION_MESSAGES,
@@ -26,15 +26,6 @@ export interface LoginUpdateFormProps {
   user: AuthUser;
   onSave: (patch: Partial<AuthUser>) => void;
   onCancel: () => void;
-}
-
-function getErrorMessage(error: unknown, fallback: string): string {
-  if (axios.isAxiosError(error)) {
-    const msg = error.response?.data?.message;
-    if (Array.isArray(msg) && msg.length > 0) return String(msg[0]);
-    if (typeof msg === "string" && msg.trim()) return msg;
-  }
-  return error instanceof Error ? error.message : fallback;
 }
 
 /** 3-step OTP (6 digits, 60s expiry) flow before changing password. */
@@ -87,7 +78,9 @@ export function LoginUpdateForm({
       verifyForm.reset({ otp: "" });
       setStep("verify");
     } catch (error) {
-      toast.error(getErrorMessage(error, VALIDATION_MESSAGES.email.invalid));
+      toast.error(
+        extractApiErrorMessage(error, VALIDATION_MESSAGES.email.invalid)
+      );
     }
   };
 
@@ -121,7 +114,9 @@ export function LoginUpdateForm({
       onSave({ email: targetEmail || null });
       passwordForm.reset();
     } catch (error) {
-      toast.error(getErrorMessage(error, VALIDATION_MESSAGES.otp.mismatch));
+      toast.error(
+        extractApiErrorMessage(error, VALIDATION_MESSAGES.otp.mismatch)
+      );
     }
   };
 
