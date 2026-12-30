@@ -114,9 +114,16 @@ export function AccountUpdateForm({
         </label>
         <input
           type="date"
+          min={`${VALIDATION_RULES.birthday.minYear}-01-01`}
+          max={`${new Date().getFullYear() - 1}-12-31`}
           {...register("birthday")}
           className="h-11 w-full rounded-full border border-zinc-300 px-4 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
         />
+        {errors.birthday && (
+          <p className="mt-1 pl-3 text-xs text-red-600">
+            {errors.birthday.message}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4">

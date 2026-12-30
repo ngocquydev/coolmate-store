@@ -25,9 +25,9 @@ export function OutfitInspiration() {
           {OUTFIT_INSPIRATION_CONFIG.title}
         </h2>
 
-        <div className="relative h-full min-w-0 flex-1 lg:ml-auto lg:max-w-[780px]">
-          <div className="pointer-events-none absolute top-0 bottom-0 left-0 z-10 w-12 bg-gradient-to-r from-white to-transparent" />
-          <div className="pointer-events-none absolute top-0 right-0 bottom-0 z-10 w-12 bg-gradient-to-l from-white to-transparent" />
+        <div className="relative h-full min-w-0 flex-1 lg:ml-auto lg:max-w-195">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-linear-to-r from-white to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-linear-to-l from-white to-transparent" />
 
           <button
             type="button"
@@ -35,7 +35,7 @@ export function OutfitInspiration() {
             aria-label={OUTFIT_INSPIRATION_CONFIG.prevAriaLabel}
             className="absolute top-1/2 left-2 z-20 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-zinc-800 shadow-md ring-1 ring-zinc-200 transition-transform hover:scale-105"
           >
-            <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
+            <ChevronLeft className="size-4" strokeWidth={2.5} />
           </button>
 
           <button
@@ -44,7 +44,7 @@ export function OutfitInspiration() {
             aria-label={OUTFIT_INSPIRATION_CONFIG.nextAriaLabel}
             className="absolute top-1/2 right-2 z-20 flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-zinc-800 shadow-md ring-1 ring-zinc-200 transition-transform hover:scale-105"
           >
-            <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+            <ChevronRight className="size-4" strokeWidth={2.5} />
           </button>
 
           <div
@@ -61,20 +61,20 @@ export function OutfitInspiration() {
                 className="group flex shrink-0 cursor-pointer flex-col items-center gap-1.5"
               >
                 <div
-                  className="size-story lg:size-story-lg shrink-0 rounded-full p-[2px] transition-transform duration-200 lg:p-[3px] lg:hover:scale-105"
+                  className="size-story lg:size-story-lg shrink-0 rounded-full p-0.5 transition-transform duration-200 lg:p-[3px] lg:hover:scale-105"
                   style={{
                     background:
                       "linear-gradient(135deg, #2563eb 0%, #a855f7 100%)",
                   }}
                 >
-                  <div className="relative h-full w-full overflow-hidden rounded-full bg-white p-[2px] lg:p-[3px]">
-                    <div className="absolute inset-[2px] animate-pulse rounded-full bg-gray-200 lg:inset-[3px]" />
+                  <div className="relative size-full overflow-hidden rounded-full bg-white p-0.5 lg:p-[3px]">
+                    <div className="absolute inset-0.5 animate-pulse rounded-full bg-gray-200 lg:inset-[3px]" />
                     <Image
                       src={item.image}
                       alt={item.alt}
                       width={92}
                       height={92}
-                      className="relative z-[1] block h-full w-full rounded-full object-cover transition-transform duration-200 group-hover:scale-105"
+                      className="relative z-1 block size-full rounded-full object-cover transition-transform duration-200 group-hover:scale-105"
                     />
                   </div>
                 </div>

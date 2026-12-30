@@ -120,6 +120,44 @@ export class User {
   coolcashBalance: number;
 
   @Column({
+    name: 'coolcash_pending',
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    default: '0.00',
+    transformer: decimalToNumberTransformer,
+  })
+  coolcashPending: number;
+
+  @Column({
+    name: 'total_spent',
+    type: 'decimal',
+    precision: 14,
+    scale: 2,
+    default: '0.00',
+    transformer: decimalToNumberTransformer,
+  })
+  totalSpent: number;
+
+  @Column({
+    type: 'date',
+    nullable: true,
+  })
+  birthday: string | null;
+
+  @Column({
+    type: 'smallint',
+    nullable: true,
+  })
+  height: number | null;
+
+  @Column({
+    type: 'smallint',
+    nullable: true,
+  })
+  weight: number | null;
+
+  @Column({
     name: 'is_active',
     type: 'boolean',
     default: true,

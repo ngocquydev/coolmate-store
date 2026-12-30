@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ToastContainer } from "react-toastify";
 import { Header } from "@/components/layouts/header";
 import { Footer } from "@/components/layouts/footer";
 import { AuthProvider } from "@/components/providers/auth-provider";
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Header />
             <main className="flex flex-1 flex-col">{children}</main>
             <Footer />
+            <ToastContainer position="top-right" autoClose={3000} />
           </AuthProvider>
         </ThemeProvider>
       </body>

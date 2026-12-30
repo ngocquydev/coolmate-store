@@ -1,4 +1,5 @@
 import { Test, type TestingModule } from '@nestjs/testing';
+import { EmailService } from '../message/email.service.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -26,6 +27,10 @@ describe('AuthController', () => {
         {
           provide: UsersService,
           useValue: { findOne: vi.fn(), getProfile: vi.fn() },
+        },
+        {
+          provide: EmailService,
+          useValue: { sendEmail: vi.fn(), sendChangePasswordOtp: vi.fn() },
         },
       ],
     }).compile();

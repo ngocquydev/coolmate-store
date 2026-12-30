@@ -16,7 +16,7 @@ function BenefitIcon({ icon }: { icon: BenefitItem["icon"] }) {
 export function Benefits() {
   return (
     <section className="w-full border-t border-neutral-100 bg-white py-10 lg:py-14">
-      <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-10">
+      <div className="mx-auto grid w-full max-w-360 grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-10">
         {BENEFITS_ITEMS.map((item) => (
           <div key={item.id} className="flex items-start gap-4">
             <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">

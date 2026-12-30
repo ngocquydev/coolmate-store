@@ -17,7 +17,11 @@ import { RedisService } from '../redis/redis.service.js';
 import { AuthProvider, User } from '../users/entities/user.entity.js';
 import { UserRole } from '../users/enums/user.enum.js';
 import { UsersService } from '../users/users.service.js';
+import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { ChangePasswordDto } from './dto/changePassword.dto.js';
+import { EmailService } from '../message/email.service.js';
+import { buildOtpEmailTemplate } from '../message/templates/otp-email.template.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -116,22 +120,33 @@ describe('AuthModule Full Test Suite', () => {
       await expect(guard.canActivate(ctx)).rejects.toThrow(BadRequestException);
     });
 
-    it('rejects username with special characters (@, !, #) or spaces', async () => {
-      const dto = plainToInstance(LoginDto, {
+    it('rejects username with special characters (@, !, #) or spaces in RegisterDto', async () => {
+      const dto = plainToInstance(RegisterDto, {
         username: 'user@!#$',
         password: TEST_VALID_PW,
+        fullName: 'Nguyen Van A',
       });
       const errors = await validate(dto);
       expect(errors.some((e) => e.property === 'username')).toBe(true);
     });
 
-    it('rejects weak password (no uppercase, number, or special char)', async () => {
-      const dto = plainToInstance(LoginDto, {
+    it('rejects weak password (no uppercase, number, or special char) in RegisterDto', async () => {
+      const dto = plainToInstance(RegisterDto, {
         username: 'taikhoan123',
         password: TEST_WEAK_PW,
+        fullName: 'Nguyen Van A',
       });
       const errors = await validate(dto);
       expect(errors.some((e) => e.property === 'password')).toBe(true);
+    });
+
+    it('allows any non-empty username and password in LoginDto', async () => {
+      const dto = plainToInstance(LoginDto, {
+        username: 'user@!#$',
+        password: TEST_WEAK_PW,
+      });
+      const errors = await validate(dto);
+      expect(errors).toHaveLength(0);
     });
 
     it('rejects invalid Vietnamese phone number in RegisterDto', async () => {
@@ -497,6 +512,144 @@ describe('AuthModule Full Test Suite', () => {
           HttpStatus.TOO_MANY_REQUESTS,
         );
       }
+    });
+  });
+
+  describe('6. Profile Update (AuthController.updateProfile)', () => {
+    it('calls userService.update with userId from req.user and returns updated user', async () => {
+      const updatedUser = Object.assign(new User(), {
+        id: 'user-uuid-1',
+        fullName: 'Quý Nguyễn',
+        email: 'new@coolmate.me',
+      });
+      const updateMock = vi.fn().mockResolvedValue(updatedUser);
+      const mockEmailService = {} as unknown as EmailService;
+      const controller = new AuthController(
+        service,
+        {
+          update: updateMock,
+        } as unknown as UsersService,
+        mockEmailService,
+      );
+
+      const res = await controller.updateProfile(
+        { user: { userId: 'user-uuid-1' } } as any,
+        { fullName: 'Quý Nguyễn', email: 'new@coolmate.me' },
+      );
+
+      expect(updateMock).toHaveBeenCalledWith('user-uuid-1', {
+        fullName: 'Quý Nguyễn',
+        email: 'new@coolmate.me',
+      });
+      expect(res).toEqual({
+        message: 'Cập nhật thông tin thành công',
+        user: updatedUser,
+      });
+    });
+
+    it('falls back to req.user.sub and propagates errors from userService.update', async () => {
+      const updateMock = vi
+        .fn()
+        .mockRejectedValue(
+          new HttpException('Email đã được sử dụng', HttpStatus.CONFLICT),
+        );
+      const mockEmailService = {} as unknown as EmailService;
+      const controller = new AuthController(
+        service,
+        {
+          update: updateMock,
+        } as unknown as UsersService,
+        mockEmailService,
+      );
+
+      await expect(
+        controller.updateProfile({ user: { sub: 'user-sub-1' } } as any, {
+          email: 'taken@coolmate.me',
+        }),
+      ).rejects.toThrow('Email đã được sử dụng');
+      expect(updateMock).toHaveBeenCalledWith('user-sub-1', {
+        email: 'taken@coolmate.me',
+      });
+    });
+  });
+
+  describe('7. Change Password with OTP (AuthService.changePassword & OTP template)', () => {
+    it('rejects expired OTP when Redis key is missing', async () => {
+      mockRedisService.get.mockResolvedValueOnce(null);
+
+      await expect(
+        service.changePassword('user-uuid-1', {
+          otp: '123456',
+          newPassword: TEST_VALID_PW,
+          confirmPassword: TEST_VALID_PW,
+        }),
+      ).rejects.toThrow('Mã OTP đã hết hạn, vui lòng gửi lại mã mới');
+    });
+
+    it('rejects incorrect OTP when Redis value does not match', async () => {
+      mockRedisService.get.mockResolvedValueOnce('654321');
+
+      await expect(
+        service.changePassword('user-uuid-1', {
+          otp: '123456',
+          newPassword: TEST_VALID_PW,
+          confirmPassword: TEST_VALID_PW,
+        }),
+      ).rejects.toThrow('Mã OTP không chính xác');
+    });
+
+    it('updates passwordHash, deletes Redis OTP key, and returns expiry fields on valid OTP', async () => {
+      mockRedisService.get.mockResolvedValueOnce('123456');
+      const updateQb = {
+        update: vi.fn().mockReturnThis(),
+        set: vi.fn().mockReturnThis(),
+        where: vi.fn().mockReturnThis(),
+        andWhere: vi.fn().mockReturnThis(),
+        execute: vi.fn().mockResolvedValue({ affected: 1 }),
+      };
+      mockUserRepo.createQueryBuilder.mockReturnValueOnce(updateQb);
+
+      const res = await service.changePassword('user-uuid-1', {
+        otp: '123456',
+        newPassword: TEST_VALID_PW,
+        confirmPassword: TEST_VALID_PW,
+      });
+
+      expect(updateQb.update).toHaveBeenCalledWith(User);
+      expect(updateQb.where).toHaveBeenCalledWith('id = :id', {
+        id: 'user-uuid-1',
+      });
+      expect(mockRedisService.del).toHaveBeenCalledWith(
+        'auth:otp:change-password:user-uuid-1',
+      );
+      expect(res).toEqual({
+        message: 'Đổi mật khẩu thành công',
+      });
+    });
+
+    it('validates ChangePasswordDto otp format and confirmPassword match', async () => {
+      const invalidDto = plainToInstance(ChangePasswordDto, {
+        otp: '123',
+        newPassword: TEST_VALID_PW,
+        confirmPassword: TEST_WRONG_PW,
+      });
+      const errors = await validate(invalidDto);
+      expect(errors.some((e) => e.property === 'otp')).toBe(true);
+      expect(errors.some((e) => e.property === 'confirmPassword')).toBe(true);
+    });
+
+    it('builds OTP email HTML and text template with fullName, otp, and ttlSeconds', () => {
+      const template = buildOtpEmailTemplate({
+        fullName: 'Quý Nguyễn',
+        otp: '654321',
+        ttlSeconds: 60,
+      });
+
+      expect(template.subject).toContain('Coolmate Store');
+      expect(template.html).toContain('Quý Nguyễn');
+      expect(template.html).toContain('654321');
+      expect(template.html).toContain('60 giây');
+      expect(template.text).toContain('654321');
     });
   });
 });

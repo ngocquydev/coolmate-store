@@ -21,6 +21,15 @@ export const VALIDATION_RULES = {
     maxLength: 255,
     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   },
+  birthday: {
+    minYear: 1900,
+    pattern: /^\d{4}-\d{2}-\d{2}$/,
+  },
+  otp: {
+    length: 6,
+    ttlSeconds: 60,
+    pattern: /^\d{6}$/,
+  },
   height: {
     min: 100,
     max: 250,
@@ -33,11 +42,13 @@ export const VALIDATION_RULES = {
 
 export const VALIDATION_MESSAGES = {
   username: {
+    required: "Vui lòng nhập tên đăng nhập",
     min: `Tên đăng nhập phải có ít nhất ${VALIDATION_RULES.username.minLength} ký tự`,
     max: `Tên đăng nhập tối đa ${VALIDATION_RULES.username.maxLength} ký tự`,
     pattern: "Tên đăng nhập chỉ gồm chữ, số, _, ., -",
   },
   password: {
+    required: "Vui lòng nhập mật khẩu",
     min: `Mật khẩu phải có ít nhất ${VALIDATION_RULES.password.minLength} ký tự`,
     pattern: "Mật khẩu phải gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
     optionalPattern: `Mật khẩu mới phải từ ${VALIDATION_RULES.password.minLength} ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt`,
@@ -47,6 +58,7 @@ export const VALIDATION_MESSAGES = {
     max: `Họ và tên tối đa ${VALIDATION_RULES.fullName.maxLength} ký tự`,
   },
   phone: {
+    required: "Vui lòng nhập số điện thoại",
     invalid: "Số điện thoại không hợp lệ",
   },
   email: {
@@ -58,6 +70,19 @@ export const VALIDATION_MESSAGES = {
   },
   agreed: {
     required: "Vui lòng đồng ý với chính sách bảo mật",
+  },
+  birthday: {
+    invalid: "Ngày sinh không hợp lệ",
+    pastYear:
+      "Ngày sinh phải là ngày trong quá khứ (từ năm 1900 và nhỏ hơn năm hiện tại)",
+  },
+  otp: {
+    invalid: "Vui lòng nhập đủ 6 chữ số",
+    mismatch: "Mã xác nhận không chính xác",
+    expired: "Mã xác nhận đã hết hạn, vui lòng gửi lại mã mới",
+  },
+  confirmPassword: {
+    mismatch: "Mật khẩu xác nhận không khớp",
   },
   height: {
     range: `Chiều cao phải từ ${VALIDATION_RULES.height.min} đến ${VALIDATION_RULES.height.max} cm`,
