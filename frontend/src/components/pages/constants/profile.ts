@@ -106,8 +106,9 @@ export const PROFILE_PAGE_CONFIG = {
     homeHref: APP_ROUTES.home,
   },
   notices: {
-    accountUpdated: "Đã cập nhật thông tin tài khoản thành công.",
+    accountUpdated: "Đã cập nhật thông tin thành công",
     loginUpdated: "Đã cập nhật thông tin đăng nhập thành công.",
+    updateFailed: "Không thể cập nhật thông tin, vui lòng thử lại.",
   },
   infoTab: {
     accountHeading: "Thông tin tài khoản",
@@ -144,12 +145,28 @@ export const PROFILE_PAGE_CONFIG = {
       },
     },
     editLogin: {
-      title: "Cập nhật thông tin đăng nhập",
+      title: "Cập nhật mật khẩu",
       fields: {
         emailLabel: "Email",
         emailPlaceholder: "Nhập địa chỉ email",
-        newPasswordLabel: "Mật khẩu mới (tuỳ chọn)",
-        newPasswordPlaceholder: "Nhập mật khẩu mới nếu muốn thay đổi",
+        otpLabel: "Mã xác nhận (6 chữ số)",
+        otpPlaceholder: "Nhập mã 6 số",
+        newPasswordLabel: "Mật khẩu mới",
+        newPasswordPlaceholder: "Nhập mật khẩu mới",
+        confirmPasswordLabel: "Xác nhận mật khẩu mới",
+        confirmPasswordPlaceholder: "Nhập lại mật khẩu mới",
+      },
+      steps: {
+        requestDesc:
+          "Nhập email để nhận mã xác nhận 6 số trước khi đổi mật khẩu.",
+        verifyDescPrefix: "Đã gửi mã 6 số tới",
+        countdownPrefix: "Mã hết hạn sau",
+        expiredText: "Mã xác nhận đã hết hạn. Vui lòng gửi lại mã mới.",
+        demoHintPrefix: "Mã OTP test (mock):",
+        sendCodeBtn: "Gửi mã xác nhận",
+        resendCodeBtn: "Gửi lại mã",
+        verifyCodeBtn: "Xác nhận mã",
+        changeEmailBtn: "Đổi email",
       },
       submitLabel: "Cập nhật",
     },

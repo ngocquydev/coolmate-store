@@ -4,8 +4,10 @@ import {
   login,
   logout as logoutApi,
   register,
+  updateProfile,
   type LoginPayload,
   type RegisterPayload,
+  type UpdateProfilePayload,
 } from "@/api/services/auth.service";
 
 export interface AuthUser {
@@ -35,7 +37,7 @@ interface AuthState {
   loginLocal: (payload: LoginPayload) => Promise<void>;
   registerLocal: (payload: RegisterPayload) => Promise<void>;
   fetchMe: () => Promise<void>;
-  updateLocalUser: (patch: Partial<AuthUser>) => void;
+  updateProfile: (patch: UpdateProfilePayload) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -92,11 +94,16 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ isLoading: false });
     }
   },
-
-  updateLocalUser: (patch: Partial<AuthUser>) => {
-    set((state) => ({
-      user: state.user ? { ...state.user, ...patch } : null,
-    }));
+  updateProfile: async (patch: UpdateProfilePayload) => {
+    set({ isLoading: true });
+    try {
+      const res = await updateProfile(patch);
+      set({
+        user: res.user,
+      });
+    } finally {
+      set({ isLoading: false });
+    }
   },
 
   logout: async () => {

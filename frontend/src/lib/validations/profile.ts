@@ -17,7 +17,28 @@ export const updateAccountSchema = z.object({
       VALIDATION_MESSAGES.phone.invalid
     ),
   gender: z.enum(["", ...GENDER_VALUES]),
-  birthday: z.string().trim(),
+  birthday: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === "" || VALIDATION_RULES.birthday.pattern.test(val),
+      VALIDATION_MESSAGES.birthday.invalid
+    )
+    .refine((val) => {
+      if (val === "") return true;
+      const [year, month, day] = val.split("-").map(Number);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      const isRealDate =
+        date.getUTCFullYear() === year &&
+        date.getUTCMonth() + 1 === month &&
+        date.getUTCDate() === day;
+      if (!isRealDate) return false;
+      return (
+        date.getTime() < Date.now() &&
+        year >= VALIDATION_RULES.birthday.minYear &&
+        year < new Date().getFullYear()
+      );
+    }, VALIDATION_MESSAGES.birthday.pastYear),
   height: z
     .string()
     .trim()
@@ -60,5 +81,43 @@ export const updateLoginSchema = z.object({
     ),
 });
 
+export const requestOtpSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, VALIDATION_MESSAGES.email.invalid)
+    .regex(VALIDATION_RULES.email.pattern, VALIDATION_MESSAGES.email.invalid),
+});
+
+export const verifyOtpSchema = z.object({
+  otp: z
+    .string()
+    .trim()
+    .regex(VALIDATION_RULES.otp.pattern, VALIDATION_MESSAGES.otp.invalid),
+});
+
+export const changePasswordSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .min(
+        VALIDATION_RULES.password.minLength,
+        VALIDATION_MESSAGES.password.min
+      )
+      .max(VALIDATION_RULES.password.maxLength)
+      .regex(
+        VALIDATION_RULES.password.pattern,
+        VALIDATION_MESSAGES.password.pattern
+      ),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: VALIDATION_MESSAGES.confirmPassword.mismatch,
+  });
+
+export type RequestOtpFormValues = z.infer<typeof requestOtpSchema>;
+export type VerifyOtpFormValues = z.infer<typeof verifyOtpSchema>;
+export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 export type UpdateAccountFormValues = z.infer<typeof updateAccountSchema>;
 export type UpdateLoginFormValues = z.infer<typeof updateLoginSchema>;

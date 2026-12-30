@@ -1,6 +1,11 @@
 import path from 'node:path';
-import { config } from 'dotenv';
+import {
+  ConflictException,
+  HttpException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { type TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { config } from 'dotenv';
 
 const rootEnvLocal = path.resolve(
   import.meta.dirname,
@@ -31,3 +36,21 @@ export const typeOrmConfig: TypeOrmModuleOptions = {
   synchronize: process.env.NODE_ENV !== 'production',
   ssl: useSsl ? { rejectUnauthorized: false } : false,
 };
+
+/** Normalizes TypeORM/PostgreSQL errors into Nest HTTP exceptions across services. */
+export function handleDatabaseError(
+  error: unknown,
+  fallbackMessage: string,
+  duplicateMessage = 'Dữ liệu đã tồn tại',
+): never {
+  if (error instanceof HttpException) {
+    throw error;
+  }
+
+  const pgCode = (error as { code?: string })?.code;
+  if (pgCode === '23505') {
+    throw new ConflictException(duplicateMessage);
+  }
+
+  throw new InternalServerErrorException(fallbackMessage);
+}

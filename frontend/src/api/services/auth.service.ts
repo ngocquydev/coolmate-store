@@ -18,6 +18,13 @@ export interface RegisterPayload {
   phone?: string;
 }
 
+export type UpdateProfilePayload = Partial<
+  Pick<
+    AuthUser,
+    "email" | "phone" | "fullName" | "gender" | "birthday" | "height" | "weight"
+  >
+>;
+
 export const GOOGLE_AUTH_URL = `${API_BASE_URL}/auth/google`;
 export const FACEBOOK_AUTH_URL = `${API_BASE_URL}/auth/facebook`;
 
@@ -42,5 +49,12 @@ export const getMe = async (): Promise<AuthUser> => {
 
 export const logout = async (): Promise<{ message: string }> => {
   const res = await api.post<{ message: string }>("/auth/logout");
+  return res.data;
+};
+
+export const updateProfile = async (
+  payload: UpdateProfilePayload
+): Promise<AuthSessionResponse> => {
+  const res = await api.put<AuthSessionResponse>("/auth/update", payload);
   return res.data;
 };

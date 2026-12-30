@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "react-toastify";
+import { extractApiErrorMessage } from "@/api/axios";
 import {
   ArrowUpToLine,
   Check,
@@ -47,7 +49,7 @@ import {
 export function ProfilePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, isAuthenticated, isHydrated, updateLocalUser, logout } =
+  const { user, isAuthenticated, isHydrated, updateProfile, logout } =
     useAuthStore();
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -78,16 +80,26 @@ export function ProfilePage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleAccountSave = (patch: Partial<AuthUser>) => {
-    updateLocalUser(patch);
-    setEditAccountOpen(false);
-    setNotice(notices.accountUpdated);
+  const handleUpdateProfile = async (payload: Partial<AuthUser>) => {
+    try {
+      await updateProfile(payload);
+      setEditAccountOpen(false);
+      setNotice(notices.accountUpdated);
+      toast.success(notices.accountUpdated);
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, notices.updateFailed));
+    }
   };
 
-  const handleLoginSave = (patch: Partial<AuthUser>) => {
-    updateLocalUser(patch);
-    setEditLoginOpen(false);
-    setNotice(notices.loginUpdated);
+  const handleLoginSave = async (patch: Partial<AuthUser>) => {
+    try {
+      await updateProfile(patch);
+      setEditLoginOpen(false);
+      setNotice(notices.loginUpdated);
+      toast.success(notices.loginUpdated);
+    } catch (error) {
+      toast.error(extractApiErrorMessage(error, notices.updateFailed));
+    }
   };
 
   if (!isHydrated) {
@@ -614,7 +626,7 @@ export function ProfilePage() {
       >
         <AccountUpdateForm
           user={user}
-          onSave={handleAccountSave}
+          onSave={handleUpdateProfile}
           onCancel={() => setEditAccountOpen(false)}
         />
       </ProfileModalDialog>

@@ -32,6 +32,7 @@ export const fullNameFieldSchema = z
 export const requiredPhoneFieldSchema = z
   .string()
   .trim()
+  .min(1, VALIDATION_MESSAGES.phone.required)
   .regex(VALIDATION_RULES.phone.pattern, VALIDATION_MESSAGES.phone.invalid);
 
 const emailOrPhoneFieldSchema = z
@@ -46,8 +47,13 @@ const emailOrPhoneFieldSchema = z
   );
 
 export const loginSchema = z.object({
-  username: usernameFieldSchema,
-  password: passwordFieldSchema,
+  username: z.string().trim().min(1, VALIDATION_MESSAGES.username.required),
+  password: z
+    .string()
+    .refine(
+      (val) => val.trim().length > 0,
+      VALIDATION_MESSAGES.password.required
+    ),
 });
 
 export const registerSchema = z.object({

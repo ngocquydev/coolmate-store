@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Put,
   Req,
   Res,
   UseGuards,
@@ -26,6 +27,7 @@ import {
 import { AuthProvider } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthService, type AuthTokens } from './auth.service.js';
+import { ChangePasswordDto } from './dto/changePassword.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -35,6 +37,8 @@ import { JwtAuthGuard } from './guards/jwt.guard.js';
 import { LocalGuard } from './guards/local.guard.js';
 import type { FacebookOAuthUser } from './strategies/facebook.strategy.js';
 import type { GoogleOAuthUser } from './strategies/google.strategy.js';
+import { UpdateUserDto } from '../users/dto/update-user.dto.js';
+import { EmailService } from '../message/email.service.js';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -42,6 +46,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly userService: UsersService,
+    private readonly emailService: EmailService,
   ) {}
 
   @Post('register')
@@ -140,7 +145,9 @@ export class AuthController {
 
   @Get('facebook')
   @UseGuards(FacebookAuthGuard)
-  @ApiOperation({ summary: 'Chuyển hướng sang trang đăng nhập Facebook OAuth2' })
+  @ApiOperation({
+    summary: 'Chuyển hướng sang trang đăng nhập Facebook OAuth2',
+  })
   facebookAuth() {
     // Passport tự động redirect sang Facebook
   }
@@ -167,10 +174,14 @@ export class AuthController {
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
   @ApiOperation({
-    summary: 'Lấy thông tin user hiện tại từ Redis session (sid cookie) hoặc JWT',
+    summary:
+      'Lấy thông tin user hiện tại từ Redis session (sid cookie) hoặc JWT',
   })
   @ApiResponse({ status: 200, description: 'Thông tin user đầy đủ' })
-  @ApiResponse({ status: 401, description: 'Chưa đăng nhập hoặc phiên hết hạn' })
+  @ApiResponse({
+    status: 401,
+    description: 'Chưa đăng nhập hoặc phiên hết hạn',
+  })
   getMe(@Req() req: Request) {
     const user = req.user as { userId?: string; sub?: string };
     return this.userService.getProfile(user.userId ?? user.sub ?? '');
@@ -192,5 +203,57 @@ export class AuthController {
     );
     clearSessionCookie(res);
     return result;
+  }
+  @Put('update')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: 'Cập nhật thông tin hồ sơ user hiện tại',
+  })
+  @ApiBody({ type: UpdateUserDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Cập nhật thông tin thành công',
+  })
+  @ApiResponse({ status: 400, description: 'Dữ liệu đầu vào không hợp lệ' })
+  @ApiResponse({
+    status: 401,
+    description: 'Chưa đăng nhập hoặc phiên hết hạn',
+  })
+  @ApiResponse({ status: 409, description: 'Email đã được sử dụng' })
+  async updateProfile(@Req() req: Request, @Body() payload: UpdateUserDto) {
+    const authUser = req.user as { userId?: string; sub?: string };
+    const userId = authUser.userId ?? authUser.sub ?? '';
+    const user = await this.userService.update(userId, payload);
+    return {
+      message: 'Cập nhật thông tin thành công',
+      user,
+    };
+  }
+  @Put('change-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({
+    summary: 'Đổi mật khẩu bằng mã OTP 6 số gửi qua email',
+  })
+  @ApiBody({ type: ChangePasswordDto })
+  @ApiResponse({ status: 200, description: 'Đổi mật khẩu thành công' })
+  @ApiResponse({
+    status: 400,
+    description: 'Mã OTP sai/hết hạn hoặc mật khẩu không hợp lệ',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Chưa đăng nhập hoặc phiên hết hạn',
+  })
+  async changePasswordToEmail(
+    @Req() req: Request,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    const authUser = req.user as { userId?: string; sub?: string };
+    const userId = authUser.userId ?? authUser.sub ?? '';
+    return this.authService.changePassword(userId, dto);
   }
 }

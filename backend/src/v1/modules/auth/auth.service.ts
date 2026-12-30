@@ -1,5 +1,10 @@
 import crypto from 'node:crypto';
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
@@ -12,6 +17,7 @@ import { AuthProvider, User } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { ChangePasswordDto } from './dto/changePassword.dto.js';
 
 export interface AuthTokens {
   sub: string;
@@ -314,7 +320,11 @@ export class AuthService {
 
     await Promise.all([
       this.redisService.setJson(sessionKey, updatedSession, refreshTtl),
-      this.redisService.set(`auth:access:${user.id}`, newAccessToken, accessTtl),
+      this.redisService.set(
+        `auth:access:${user.id}`,
+        newAccessToken,
+        accessTtl,
+      ),
       this.redisService.set(
         `auth:refresh:${user.id}`,
         newRefreshToken,
@@ -381,5 +391,50 @@ export class AuthService {
 
   private getSessionKey(sid: string): string {
     return `auth:session:${sid}`;
+  }
+
+  private getChangePasswordOtpKey(userId: string): string {
+    return `auth:otp:change-password:${userId}`;
+  }
+
+  async changePassword(
+    userId: string,
+    dto: ChangePasswordDto,
+  ): Promise<{ message: string }> {
+    if (dto.newPassword !== dto.confirmPassword) {
+      throw new BadRequestException('Mật khẩu xác nhận không khớp');
+    }
+
+    const otpKey = this.getChangePasswordOtpKey(userId);
+    const storedOtp = await this.redisService.get(otpKey);
+    if (!storedOtp) {
+      throw new BadRequestException(
+        'Mã OTP đã hết hạn, vui lòng gửi lại mã mới',
+      );
+    }
+
+    if (storedOtp !== dto.otp) {
+      throw new BadRequestException('Mã OTP không chính xác');
+    }
+
+    const passwordHash = hashPassword(dto.newPassword);
+    const result = await this.userRepository
+      .createQueryBuilder()
+      .update(User)
+      .set({ passwordHash })
+      .where('id = :id', { id: userId })
+      .andWhere('isActive = :isActive', { isActive: true })
+      .execute();
+
+    if (!result.affected) {
+      throw new UnauthorizedException(
+        'Tài khoản không tồn tại hoặc đã bị khóa',
+      );
+    }
+
+    await this.redisService.del(otpKey);
+    return {
+      message: 'Đổi mật khẩu thành công',
+    };
   }
 }

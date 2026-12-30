@@ -16,6 +16,7 @@ import { FacebookStrategy } from './strategies/facebook.strategy.js';
 import { GoogleStrategy } from './strategies/google.strategy.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
+import { EmailService } from '../message/email.service.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
     GoogleStrategy,
     FacebookStrategy,
     JwtStrategy,
+    EmailService,
     {
       provide: 'JWT_REFRESH_SERVICE',
       useFactory: () =>
