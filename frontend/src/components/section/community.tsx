@@ -15,9 +15,9 @@ export function Community() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-10 sm:px-6 lg:space-y-8 lg:px-10 lg:py-14">
+    <section className="mx-auto w-full max-w-360 space-y-6 px-4 py-10 sm:px-6 lg:space-y-8 lg:px-10 lg:py-14">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-[28px] leading-[34px] font-semibold text-neutral-900 lg:text-[40px] lg:leading-[54px] lg:font-medium">
+        <h2 className="text-[28px] leading-8.5 font-semibold text-neutral-900 lg:text-[40px] lg:leading-13.5 lg:font-medium">
           {COMMUNITY_CONFIG.title}
         </h2>
         <Link
@@ -38,7 +38,7 @@ export function Community() {
             <Link
               key={item.id}
               href={item.href}
-              className="group relative block aspect-[16/10] overflow-hidden rounded-xl bg-neutral-100"
+              className="group relative block aspect-16/10 overflow-hidden rounded-xl bg-neutral-100"
             >
               {item.variant === "dark" ? (
                 <>
@@ -49,7 +49,7 @@ export function Community() {
                     sizes="(max-width: 768px) 85vw, 33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/15" />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-black/15" />
 
                   <div className="absolute inset-0 flex flex-col justify-end p-5 text-white sm:p-6">
                     {item.badge && (
@@ -82,7 +82,7 @@ export function Community() {
                   </div>
                 </>
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-sky-100 via-sky-50 to-white p-6 text-center">
+                <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-b from-sky-100 via-sky-50 to-white p-6 text-center">
                   <h3 className="text-xl font-extrabold text-sky-600 sm:text-2xl">
                     {item.title}
                   </h3>

@@ -8,9 +8,9 @@ import {
 
 export function FeaturedCollections() {
   return (
-    <section className="mx-auto w-full max-w-[1440px] space-y-5 px-5 py-10 pr-0 lg:space-y-10 lg:py-15 lg:pr-0 lg:pl-10">
+    <section className="mx-auto w-full max-w-360 space-y-5 px-5 py-10 pr-0 lg:space-y-10 lg:py-15 lg:pr-0 lg:pl-10">
       <div className="flex items-baseline justify-between gap-3 pr-4 lg:items-center lg:pr-10">
-        <h2 className="text-[28px] leading-[34px] font-semibold text-neutral-900 lg:text-[40px] lg:leading-[54px] lg:font-medium">
+        <h2 className="text-[28px] leading-8.5 font-semibold text-neutral-900 lg:text-[40px] lg:leading-13.5 lg:font-medium">
           {FEATURED_COLLECTIONS_CONFIG.title}
         </h2>
         <Link
@@ -31,7 +31,7 @@ export function FeaturedCollections() {
           <Link
             key={item.id}
             href={item.href}
-            className="group relative block aspect-[435/577] w-[268px] shrink-0 snap-start overflow-hidden rounded-sm bg-neutral-100 lg:w-[24.35%]"
+            className="group relative block aspect-435/577 w-67 shrink-0 snap-start overflow-hidden rounded-sm bg-neutral-100 lg:w-[24.35%]"
           >
             <Image
               src={item.image}
@@ -42,10 +42,10 @@ export function FeaturedCollections() {
             />
             <span
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-transparent from-55% to-black/55"
+              className="absolute inset-0 bg-linear-to-b from-transparent from-55% to-black/55"
             />
             <div className="absolute inset-x-4 bottom-4 flex flex-col items-start gap-1 text-white lg:inset-x-5 lg:bottom-6">
-              <h3 className="text-lg leading-6 font-semibold uppercase lg:text-2xl lg:leading-[35px] lg:normal-case">
+              <h3 className="text-lg leading-6 font-semibold uppercase lg:text-2xl lg:leading-8.75 lg:normal-case">
                 {item.title}
               </h3>
               <span className="flex items-center gap-1 border-b border-neutral-50 py-1 text-xs">

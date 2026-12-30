@@ -25,9 +25,9 @@ import {
   COOLCLUB_TIERS,
   TIER_MILESTONES,
   calculateTierProgress,
-  formatCoolCashAmount,
   getMembershipReviewNote,
 } from "@/components/modals/constants/account-drawer";
+import { formatCoolCashAmount } from "@/utils/format-membership";
 import { AccountUpdateForm } from "@/components/section/account-update-form";
 import { LoginUpdateForm } from "@/components/section/login-update-form";
 import { SidebarItemIcon } from "@/components/section/sidebar-item-icon";
