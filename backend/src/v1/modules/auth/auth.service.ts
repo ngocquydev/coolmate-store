@@ -397,6 +397,45 @@ export class AuthService {
     return `auth:otp:change-password:${userId}`;
   }
 
+  async issueChangePasswordOtp(
+    userId: string,
+    emailOverride?: string,
+  ): Promise<{
+    email: string;
+    fullName: string | null;
+    otp: string;
+    ttlSeconds: number;
+  }> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId, isActive: true },
+    });
+    if (!user) {
+      throw new UnauthorizedException(
+        'Tài khoản không tồn tại hoặc đã bị khóa',
+      );
+    }
+
+    const email = (emailOverride?.trim() || user.email?.trim() || '').toLowerCase();
+    if (!email) {
+      throw new BadRequestException('Tài khoản chưa có địa chỉ email');
+    }
+
+    const ttlSeconds = 60;
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    await this.redisService.set(
+      this.getChangePasswordOtpKey(userId),
+      otp,
+      ttlSeconds,
+    );
+
+    return {
+      email,
+      fullName: user.fullName,
+      otp,
+      ttlSeconds,
+    };
+  }
+
   async changePassword(
     userId: string,
     dto: ChangePasswordDto,

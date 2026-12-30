@@ -1,14 +1,20 @@
 import { create } from "zustand";
 import {
+  changePassword as changePasswordApi,
   getMe,
   login,
   logout as logoutApi,
   register,
   updateProfile,
+  type ChangePasswordPayload,
   type LoginPayload,
   type RegisterPayload,
   type UpdateProfilePayload,
 } from "@/api/services/auth.service";
+import {
+  sendEmail,
+  type SendEmailPayload,
+} from "@/api/services/sendEmail.service";
 
 export interface AuthUser {
   id: string;
@@ -38,6 +44,8 @@ interface AuthState {
   registerLocal: (payload: RegisterPayload) => Promise<void>;
   fetchMe: () => Promise<void>;
   updateProfile: (patch: UpdateProfilePayload) => Promise<void>;
+  sendOtpEmail: (payload: SendEmailPayload) => Promise<void>;
+  changePassword: (payload: ChangePasswordPayload) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -115,6 +123,23 @@ export const useAuthStore = create<AuthState>((set) => ({
         isAuthenticated: false,
         isHydrated: true,
       });
+    }
+  },
+  sendOtpEmail: async (payload: SendEmailPayload) => {
+    set({ isLoading: true });
+    try {
+      await sendEmail(payload);
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  changePassword: async (payload: ChangePasswordPayload) => {
+    set({ isLoading: true });
+    try {
+      await changePasswordApi(payload);
+    } finally {
+      set({ isLoading: false });
     }
   },
 }));
