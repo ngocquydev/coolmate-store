@@ -4,8 +4,8 @@ import type { Request } from 'express';
 import {
   getCookieValue,
   SESSION_COOKIE_NAME,
-} from '../../../common/utils/cookie.util.js';
-import { AuthService } from '../auth.service.js';
+} from '../utils/cookie.util.js';
+import { AuthService } from '../../modules/auth/auth.service.js';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {

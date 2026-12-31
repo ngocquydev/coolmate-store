@@ -69,13 +69,6 @@ export class User {
   fullName: string;
 
   @Column({
-    name: 'avatar_url',
-    type: 'text',
-    nullable: true,
-  })
-  avatarUrl: string | null;
-
-  @Column({
     type: 'enum',
     enum: UserGender,
     enumName: 'user_gender_enum',

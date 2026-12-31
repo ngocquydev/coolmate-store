@@ -11,7 +11,7 @@ import { RedisModule } from '../redis/redis.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
-import { JwtAuthGuard } from './guards/jwt.guard.js';
+import { JwtAuthGuard } from '../../common/guards/jwt.guard.js';
 import { FacebookStrategy } from './strategies/facebook.strategy.js';
 import { GoogleStrategy } from './strategies/google.strategy.js';
 import { LocalStrategy } from './strategies/local.strategy.js';
