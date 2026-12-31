@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
   IsOptional,
   IsString,
@@ -6,9 +7,11 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { normalizeEmail } from '../../../common/utils/transform.util.js';
 
 export class RegisterDto {
   @ApiProperty({ example: 'taikhoan123' })
+  @Transform(normalizeEmail)
   @IsString()
   @Matches(/^[a-zA-Z0-9_.-]{3,50}$/, {
     message: 'Tên đăng nhập chỉ gồm chữ, số, _, ., - (3-50 ký tự)',

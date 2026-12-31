@@ -7,7 +7,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import type { Request } from 'express';
-import { LoginDto } from '../dto/login.dto.js';
+import { LoginDto } from '../../modules/auth/dto/login.dto.js';
 
 @Injectable()
 export class LocalGuard extends AuthGuard('local') {

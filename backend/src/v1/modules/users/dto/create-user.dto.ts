@@ -26,11 +26,6 @@ export class CreateUserDto {
   @MaxLength(150)
   fullName: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  avatarUrl?: string;
-
   @ApiPropertyOptional({ enum: UserGender })
   @IsOptional()
   @IsEnum(UserGender)
