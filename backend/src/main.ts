@@ -2,6 +2,7 @@ import path from 'node:path';
 import { config } from 'dotenv';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { JsonLoggerService } from './v1/monitoring/logger/json-logger.service.js';
@@ -13,10 +14,14 @@ config({ path: [rootEnvLocal, '../.env.local', '.env'] });
 async function bootstrap() {
   const monitoringEnabled = isMonitoringEnabled();
 
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     instrument: ObserveInstrument,
     ...(monitoringEnabled ? { bufferLogs: true } : {}),
   });
+
+  if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 'loopback');
+  }
 
   if (monitoringEnabled) {
     app.useLogger(app.get(JsonLoggerService));

@@ -17,6 +17,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import {
   clearSessionCookie,
@@ -39,7 +40,6 @@ import type { FacebookOAuthUser } from './strategies/facebook.strategy.js';
 import type { GoogleOAuthUser } from './strategies/google.strategy.js';
 import { UpdateUserDto } from '../users/dto/update-user.dto.js';
 import { EmailService } from '../message/email.service.js';
-
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
@@ -50,6 +50,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @ApiOperation({
     summary: 'Đăng ký tài khoản mới (lưu token trên Redis, gắn sid cookie)',
   })
@@ -73,6 +74,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @UseGuards(LocalGuard)
   @ApiOperation({
@@ -119,6 +121,7 @@ export class AuthController {
   }
 
   @Get('google')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UseGuards(GoogleAuthGuard)
   @ApiOperation({ summary: 'Chuyển hướng sang trang đăng nhập Google OAuth2' })
   googleAuth() {
@@ -144,6 +147,7 @@ export class AuthController {
   }
 
   @Get('facebook')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UseGuards(FacebookAuthGuard)
   @ApiOperation({
     summary: 'Chuyển hướng sang trang đăng nhập Facebook OAuth2',
@@ -232,6 +236,7 @@ export class AuthController {
     };
   }
   @Post('send-change-password-otp')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
@@ -270,6 +275,7 @@ export class AuthController {
   }
 
   @Put('change-password')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard)
