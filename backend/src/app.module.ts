@@ -15,7 +15,6 @@ import { UsersModule } from './v1/modules/users/users.module.js';
 import { AuthModule } from './v1/modules/auth/auth.module.js';
 import { RequestLoggerMiddleware } from './v1/common/middleware/request-logger.middleware.js';
 import { ProductsModule } from './v1/modules/products/products.module.js';
-import { ProductsModule } from './v1/modules/products/products.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({

@@ -25,8 +25,8 @@ import { buildOtpEmailTemplate } from '../message/templates/otp-email.template.j
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
-import { JwtAuthGuard } from './guards/jwt.guard.js';
-import { LocalGuard } from './guards/local.guard.js';
+import { JwtAuthGuard } from '../../common/guards/jwt.guard.js';
+import { LocalGuard } from '../../common/guards/local.guard.js';
 import { FacebookStrategy } from './strategies/facebook.strategy.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 
