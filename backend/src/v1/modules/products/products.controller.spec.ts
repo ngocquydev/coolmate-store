@@ -21,7 +21,7 @@ describe('ProductsController', () => {
   };
 
   const mockProduct: Product = {
-    id: 'product-uuid-1',
+    id: 1,
     name: 'Áo thun nam Cotton Compact',
     slug: 'ao-thun-nam-cotton-compact',
     sku: 'CM-TSHIRT-001',
@@ -97,34 +97,43 @@ describe('ProductsController', () => {
     expect(result).toEqual(mockProduct);
   });
 
-  it('calls findAll', () => {
-    productsService.findAll.mockReturnValue('This action returns all products');
+  it('calls findAll', async () => {
+    productsService.findAll.mockResolvedValue([mockProduct]);
 
-    expect(controller.findAll()).toBe('This action returns all products');
+    const result = await controller.findAll();
+
+    expect(result).toEqual([mockProduct]);
     expect(productsService.findAll).toHaveBeenCalledOnce();
   });
 
-  it('calls findOne with numeric id', () => {
-    productsService.findOne.mockReturnValue('This action returns a #1 product');
+  it('calls findOne with numeric id', async () => {
+    productsService.findOne.mockResolvedValue(mockProduct);
 
-    expect(controller.findOne('1')).toBe('This action returns a #1 product');
+    const result = await controller.findOne('1');
+
+    expect(result).toEqual(mockProduct);
     expect(productsService.findOne).toHaveBeenCalledWith(1);
   });
 
-  it('calls update with numeric id and dto', () => {
+  it('calls update with numeric id and dto', async () => {
     const dto: UpdateProductDto = { name: 'Áo thun mới' };
-    productsService.update.mockReturnValue('This action updates a #1 product');
+    const updated = { ...mockProduct, name: 'Áo thun mới' };
+    productsService.update.mockResolvedValue(updated);
 
-    expect(controller.update('1', dto)).toBe(
-      'This action updates a #1 product',
-    );
+    const result = await controller.update(1, dto);
+
+    expect(result).toEqual(updated);
     expect(productsService.update).toHaveBeenCalledWith(1, dto);
   });
 
-  it('calls remove with numeric id', () => {
-    productsService.remove.mockReturnValue('This action removes a #1 product');
+  it('calls remove with numeric id', async () => {
+    productsService.remove.mockResolvedValue({
+      message: 'Xoá sản phẩm thành công',
+    });
 
-    expect(controller.remove('1')).toBe('This action removes a #1 product');
+    const result = await controller.remove(1);
+
+    expect(result).toEqual({ message: 'Xoá sản phẩm thành công' });
     expect(productsService.remove).toHaveBeenCalledWith(1);
   });
 });

@@ -25,8 +25,8 @@ const decimalToNumberTransformer: ValueTransformer = {
 @Index('idx_products_status_is_featured', ['status', 'isFeatured'])
 @Index('idx_products_category', ['category'])
 export class Product {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
+  @PrimaryGeneratedColumn()
+  id: number;
 
   @Column({
     type: 'varchar',
