@@ -40,6 +40,7 @@ describe('ProductsController', () => {
     isFeatured: false,
     createdAt: new Date('2027-01-01T00:00:00.000Z'),
     updatedAt: new Date('2027-01-01T00:00:00.000Z'),
+    deletedAt: null,
   };
 
   beforeEach(async () => {

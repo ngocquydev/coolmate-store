@@ -85,7 +85,7 @@ export class ProductsService {
   async remove(id: number) {
     const result = await this.productRepository
       .createQueryBuilder()
-      .delete()
+      .softDelete()
       .from(Product)
       .where('id = :id', { id })
       .execute();
